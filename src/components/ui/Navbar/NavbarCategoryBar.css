@@ -1,0 +1,856 @@
+
+/* =========================================================
+   SAI SATVIK DAIRY
+   PREMIUM HORIZONTAL CATEGORY NAVIGATION
+
+   TOP:
+   Rectangular image cards + category names
+
+   SCROLLED:
+   Compact horizontal text-only navigation
+
+   DESIGN:
+   Forest Green | Ivory | Sage | Muted Gold
+========================================================= */
+
+.navbar-category-container {
+  --category-green: #23482a;
+  --category-dark: #19381f;
+  --category-sage: #eaf0e6;
+  --category-gold: #bd9a59;
+  --category-border: #e7ebe2;
+
+  position: relative;
+  z-index: 10;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  width: 100%;
+  max-width: none;
+
+  margin: 0;
+  padding: 8px 0;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+
+  background: linear-gradient(
+    180deg,
+    #fffefa 0%,
+    #fbfaf6 100%
+  );
+
+  border-top: 1px solid rgba(35, 72, 42, 0.045);
+  border-bottom: 1px solid var(--category-border);
+
+  font-family: var(--ss-font, inherit);
+
+  transition:
+    padding 0.3s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* =========================================================
+   INNER CONTAINER
+========================================================= */
+
+.navbar-category-container .navbar-category-inner {
+  position: relative;
+
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+
+  width: 100%;
+  max-width: 1500px;
+
+  min-width: 0;
+  min-height: 100px;
+
+  margin: 0 auto;
+  padding: 0 4%;
+
+  box-sizing: border-box;
+
+  transition: min-height 0.3s ease;
+}
+
+/* =========================================================
+   HORIZONTAL CATEGORY STRIP
+
+   IMPORTANT:
+   Explicit row direction prevents categories from
+   stacking vertically due to inherited navigation styles.
+========================================================= */
+
+.navbar-category-container .navbar-category-strip {
+  position: relative;
+
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+
+  align-items: center;
+  justify-content: flex-start;
+
+  gap: 17px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 84px;
+
+  margin: 0;
+  padding: 8px 42px;
+
+  box-sizing: border-box;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #cbd7c5 transparent;
+
+  transition:
+    min-height 0.3s ease,
+    padding 0.3s ease,
+    gap 0.3s ease;
+}
+
+.navbar-category-container .navbar-category-strip::-webkit-scrollbar {
+  height: 4px;
+}
+
+.navbar-category-container .navbar-category-strip::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.navbar-category-container .navbar-category-strip::-webkit-scrollbar-thumb {
+  background: #cbd7c5;
+  border-radius: 20px;
+}
+
+.navbar-category-container .navbar-category-strip::-webkit-scrollbar-thumb:hover {
+  background: #78966c;
+}
+
+/* =========================================================
+   CATEGORY ITEM
+
+   Fixed width keeps every category in one horizontal row.
+========================================================= */
+
+.navbar-category-container .navbar-category-item {
+  position: relative;
+
+  display: flex !important;
+  flex: 0 0 80px !important;
+
+  flex-direction: column !important;
+  flex-wrap: nowrap;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  width: 80px;
+  min-width: 80px;
+  max-width: 80px;
+
+  margin: 0;
+  padding: 0;
+
+  color: #455347;
+
+  text-decoration: none;
+  text-align: center;
+
+  scroll-snap-align: start;
+
+  -webkit-tap-highlight-color: transparent;
+
+  animation: categoryReveal 0.5s both;
+
+  transition:
+    gap 0.3s ease,
+    transform 0.3s ease;
+}
+
+.navbar-category-item:nth-child(1) {
+  animation-delay: 0.03s;
+}
+
+.navbar-category-item:nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.navbar-category-item:nth-child(3) {
+  animation-delay: 0.11s;
+}
+
+.navbar-category-item:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.navbar-category-item:nth-child(5) {
+  animation-delay: 0.19s;
+}
+
+.navbar-category-item:nth-child(6) {
+  animation-delay: 0.23s;
+}
+
+.navbar-category-item:nth-child(n + 7) {
+  animation-delay: 0.27s;
+}
+
+@keyframes categoryReveal {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   CATEGORY IMAGE CARD
+
+   Rectangular shape - NEVER circular.
+========================================================= */
+
+.navbar-category-container .navbar-category-image {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 65px;
+
+  width: 65px;
+  height: 65px;
+  min-width: 65px;
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f5f7f0
+  );
+
+  border: 1px solid #e5eae1;
+  border-radius: 13px;
+
+  box-shadow:
+    0 2px 5px rgba(35, 72, 42, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1),
+    border-color 0.3s ease,
+    box-shadow 0.35s ease,
+    background 0.3s ease;
+}
+
+.navbar-category-image::after {
+  position: absolute;
+  inset: 0;
+
+  content: "";
+
+  border-radius: inherit;
+  pointer-events: none;
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.32),
+    transparent 48%
+  );
+
+  opacity: 0;
+
+  transition: opacity 0.3s ease;
+}
+
+.navbar-category-image img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 5px;
+
+  box-sizing: border-box;
+
+  object-fit: contain;
+
+  transition: transform 0.4s ease;
+}
+
+/* All Products icon */
+
+.category-all-image {
+  color: var(--category-green);
+
+  font-size: 27px;
+  font-weight: 700;
+
+  background: linear-gradient(
+    145deg,
+    #f2f6ee,
+    #e8efe2
+  );
+}
+
+/* Image fallback when database image is empty */
+
+.category-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  color: #315b35;
+
+  font-size: 25px;
+  font-weight: 750;
+
+  background: linear-gradient(
+    145deg,
+    #f4f7f0,
+    #e8efe2
+  );
+}
+
+/* =========================================================
+   HOVER EFFECT
+========================================================= */
+
+.navbar-category-item:hover .navbar-category-image {
+  transform: translateY(-4px) scale(1.035);
+
+  border-color: #9bb294;
+  background: #f4f7f0;
+
+  box-shadow:
+    0 9px 19px rgba(35, 72, 42, 0.11),
+    0 2px 5px rgba(35, 72, 42, 0.05);
+}
+
+.navbar-category-item:hover .navbar-category-image::after {
+  opacity: 1;
+}
+
+.navbar-category-item:hover .navbar-category-image img {
+  transform: scale(1.09);
+}
+
+/* =========================================================
+   CATEGORY NAME
+========================================================= */
+
+.navbar-category-container .navbar-category-name {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+
+  color: #536052;
+
+  font-size: 10px;
+  font-weight: 650;
+
+  line-height: 1.25;
+
+  text-align: center;
+
+  overflow-wrap: anywhere;
+
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.navbar-category-item:hover .navbar-category-name {
+  color: var(--category-green);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   ACTIVE CATEGORY
+========================================================= */
+
+.navbar-category-item.active .navbar-category-image {
+  border-color: #78966c;
+
+  background: linear-gradient(
+    145deg,
+    #f2f6ee,
+    #e8efe2
+  );
+
+  box-shadow:
+    0 0 0 2px rgba(49, 91, 53, 0.09),
+    0 5px 12px rgba(35, 72, 42, 0.08);
+}
+
+.navbar-category-item.active .navbar-category-name {
+  color: var(--category-green);
+  font-weight: 800;
+}
+
+.navbar-category-item.active::after {
+  position: absolute;
+
+  bottom: -5px;
+  left: 50%;
+
+  width: 19px;
+  height: 2px;
+
+  content: "";
+
+  border-radius: 10px;
+
+  background: var(--category-gold);
+
+  transform: translateX(-50%);
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.navbar-category-item:focus-visible {
+  outline: 2px solid #78966c;
+  outline-offset: 4px;
+
+  border-radius: 8px;
+}
+
+.navbar-category-item:active .navbar-category-image {
+  transform: scale(0.96);
+}
+
+/* =========================================================
+   SCROLL ARROWS
+========================================================= */
+
+.category-scroll-arrow {
+  position: absolute;
+
+  top: 50%;
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 31px;
+  height: 40px;
+
+  padding: 0;
+
+  color: #23482a;
+
+  background: rgba(255, 254, 250, 0.97);
+
+  border: 1px solid #dfe7da;
+  border-radius: 8px;
+
+  box-shadow:
+    0 3px 9px rgba(25, 56, 31, 0.10);
+
+  font-family: inherit;
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 1;
+
+  cursor: pointer;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transform: translateY(-50%);
+
+  transition:
+    opacity 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.category-scroll-left {
+  left: 4%;
+}
+
+.category-scroll-right {
+  right: 4%;
+}
+
+.category-scroll-arrow.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.category-scroll-arrow:hover:not(:disabled) {
+  color: #ffffff;
+
+  background: var(--category-green);
+
+  border-color: var(--category-green);
+
+  box-shadow:
+    0 5px 13px rgba(35, 72, 42, 0.20);
+}
+
+.category-scroll-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================================================
+   SCROLL STATE
+
+   Images disappear.
+   Category names remain in a horizontal row.
+========================================================= */
+
+.navbar-category-container.category-scrolled {
+  padding-top: 0;
+  padding-bottom: 0;
+
+  background: rgba(255, 255, 255, 0.99);
+
+  box-shadow:
+    0 4px 15px rgba(25, 56, 31, 0.08);
+}
+
+.navbar-category-container.category-scrolled
+.navbar-category-inner {
+  min-height: 42px;
+}
+
+.navbar-category-container.category-scrolled
+.navbar-category-strip {
+  min-height: 42px;
+
+  padding: 3px 42px;
+
+  gap: 24px;
+
+  align-items: center;
+
+  scrollbar-width: none;
+}
+
+.navbar-category-container.category-scrolled
+.navbar-category-strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide image cards */
+
+.navbar-category-container.category-scrolled
+.navbar-category-image {
+  display: none !important;
+}
+
+/* Text-only horizontal items */
+
+.navbar-category-container.category-scrolled
+.navbar-category-item {
+  display: flex !important;
+
+  flex: 0 0 auto !important;
+
+  width: auto;
+  min-width: max-content;
+  max-width: none;
+
+  flex-direction: row !important;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 0;
+
+  padding: 0;
+
+  animation: none;
+}
+
+.navbar-category-container.category-scrolled
+.navbar-category-name {
+  display: block;
+
+  width: auto;
+
+  color: #455347;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1.2;
+
+  white-space: nowrap;
+  overflow-wrap: normal;
+
+  transform: none;
+}
+
+.navbar-category-container.category-scrolled
+.navbar-category-item:hover
+.navbar-category-name {
+  color: var(--category-green);
+  transform: none;
+}
+
+.navbar-category-container.category-scrolled
+.navbar-category-item.active
+.navbar-category-name {
+  color: var(--category-green);
+  font-weight: 800;
+}
+
+.navbar-category-container.category-scrolled
+.navbar-category-item.active::after {
+  bottom: -9px;
+
+  width: 100%;
+  height: 2px;
+}
+
+.navbar-category-container.category-scrolled
+.category-scroll-arrow {
+  width: 27px;
+  height: 30px;
+
+  font-size: 23px;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+  .navbar-category-container .navbar-category-inner {
+    min-height: 90px;
+
+    padding-right: 3%;
+    padding-left: 3%;
+  }
+
+  .navbar-category-container .navbar-category-strip {
+    min-height: 78px;
+
+    gap: 15px;
+
+    padding-right: 37px;
+    padding-left: 37px;
+  }
+
+  .navbar-category-container .navbar-category-item {
+    flex-basis: 75px !important;
+
+    width: 75px;
+    min-width: 75px;
+    max-width: 75px;
+  }
+
+  .navbar-category-container.category-scrolled
+  .navbar-category-inner,
+  .navbar-category-container.category-scrolled
+  .navbar-category-strip {
+    min-height: 38px;
+  }
+
+  .navbar-category-container.category-scrolled
+  .navbar-category-strip {
+    gap: 19px;
+  }
+
+  .navbar-category-container.category-scrolled
+  .navbar-category-name {
+    font-size: 11px;
+  }
+
+  .category-scroll-left {
+    left: 2%;
+  }
+
+  .category-scroll-right {
+    right: 2%;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 680px) {
+  .navbar-category-container {
+    padding: 6px 0;
+  }
+
+  .navbar-category-container .navbar-category-inner {
+    min-height: 80px;
+
+    padding: 0 8px;
+  }
+
+  .navbar-category-container .navbar-category-strip {
+    min-height: 76px;
+
+    gap: 12px;
+
+    padding: 5px 31px;
+  }
+
+  .navbar-category-container .navbar-category-item {
+    flex-basis: 65px !important;
+
+    width: 65px;
+    min-width: 65px;
+    max-width: 65px;
+
+    gap: 5px;
+  }
+
+  .navbar-category-container .navbar-category-image {
+    width: 54px;
+    height: 54px;
+
+    flex-basis: 54px;
+
+    min-width: 54px;
+
+    border-radius: 11px;
+  }
+
+  .navbar-category-image img {
+    padding: 4px;
+  }
+
+  .navbar-category-container .navbar-category-name {
+    font-size: 9px;
+    line-height: 1.25;
+  }
+
+  .navbar-category-item.active::after {
+    bottom: -3px;
+  }
+
+  .category-scroll-arrow {
+    width: 24px;
+    height: 32px;
+
+    border-radius: 7px;
+
+    font-size: 23px;
+  }
+
+  .category-scroll-left {
+    left: 1%;
+  }
+
+  .category-scroll-right {
+    right: 1%;
+  }
+
+  .navbar-category-container.category-scrolled
+  .navbar-category-inner,
+  .navbar-category-container.category-scrolled
+  .navbar-category-strip {
+    min-height: 36px;
+  }
+
+  .navbar-category-container.category-scrolled
+  .navbar-category-strip {
+    gap: 17px;
+  }
+
+  .navbar-category-container.category-scrolled
+  .navbar-category-name {
+    font-size: 10px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 400px) {
+  .navbar-category-container .navbar-category-inner {
+    min-height: 72px;
+
+    padding-right: 5px;
+    padding-left: 5px;
+  }
+
+  .navbar-category-container .navbar-category-strip {
+    min-height: 68px;
+
+    gap: 10px;
+  }
+
+  .navbar-category-container .navbar-category-item {
+    flex-basis: 62px !important;
+
+    width: 62px;
+    min-width: 62px;
+    max-width: 62px;
+  }
+
+  .navbar-category-container .navbar-category-image {
+    width: 51px;
+    height: 51px;
+
+    flex-basis: 51px;
+    min-width: 51px;
+  }
+
+  .navbar-category-container.category-scrolled
+  .navbar-category-strip {
+    gap: 14px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-category-container,
+  .navbar-category-inner,
+  .navbar-category-strip,
+  .navbar-category-item,
+  .navbar-category-image,
+  .navbar-category-item *,
+  .category-scroll-arrow {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

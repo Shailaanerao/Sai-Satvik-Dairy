@@ -1,34 +1,24 @@
 "use client";
 
-import {
-  useCallback,
-  useState,
-} from "react";
-
+import { useCallback, useState } from "react";
 import useApi from "@/hooks/useApi";
 
 export default function useProducts() {
-  const {
-    get,
-    loading,
-    error,
-  } = useApi();
+  const { get, loading, error } = useApi();
 
-  const [products, setProducts] =
-    useState([]);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [product, setProduct] = useState(null);
+  const [pairings, setPairings] = useState([]);
 
-  const [categories, setCategories] =
-    useState([]);
-
-  const [product, setProduct] =
-    useState(null);
+  // ==========================================
+  // FETCH ALL PRODUCTS
+  // ==========================================
 
   const fetchProducts = useCallback(
     async (params = "") => {
       try {
-        const response = await get(
-          `/products${params}`
-        );
+        const response = await get(`/products${params}`);
 
         const productList =
           response?.products ||
@@ -36,10 +26,9 @@ export default function useProducts() {
           response?.data ||
           [];
 
-        const safeProducts =
-          Array.isArray(productList)
-            ? productList
-            : [];
+        const safeProducts = Array.isArray(productList)
+          ? productList
+          : [];
 
         setProducts(safeProducts);
 
@@ -52,16 +41,24 @@ export default function useProducts() {
     [get]
   );
 
-  const fetchProduct = useCallback(
-    async (id) => {
-      try {
-        if (!id) {
-          setProduct(null);
-          return null;
-        }
+  // ==========================================
+  // FETCH PRODUCT BY SLUG
+  // ==========================================
 
+  // ==========================================
+  // FETCH PRODUCT BY SLUG
+  // ==========================================
+
+  const fetchProduct = useCallback(
+    async (slug) => {
+      if (!slug) {
+        setProduct(null);
+        return null;
+      }
+
+      try {
         const response = await get(
-          `/products/${id}`
+          `/products/${encodeURIComponent(slug)}`
         );
 
         const productData =
@@ -70,32 +67,74 @@ export default function useProducts() {
           response?.data ||
           null;
 
+        if (!productData) {
+          throw new Error("Product not found");
+        }
+
         setProduct(productData);
 
         return productData;
       } catch (requestError) {
-        setProduct(null);
+        console.error(
+          `Failed to fetch product "${slug}":`,
+          requestError
+        );
+
         throw requestError;
       }
     },
     [get]
   );
 
-  const fetchByCategory =
-    useCallback(
-      async (category) => {
-        if (!category) {
-          return fetchProducts();
-        }
+  // ==========================================
+  // FETCH PRODUCT PAIRINGS FROM DATABASE
+  // ==========================================
 
-        return fetchProducts(
-          `?category=${encodeURIComponent(
-            category
-          )}`
-        );
-      },
-      [fetchProducts]
-    );
+  const fetchProductPairings = useCallback(
+    async () => {
+      try {
+        const response = await get("/products/pairings");
+
+        const pairingList =
+          response?.pairings ||
+          response?.data?.pairings ||
+          [];
+
+        const safePairings = Array.isArray(pairingList)
+          ? pairingList
+          : [];
+
+        setPairings(safePairings);
+
+        return safePairings;
+      } catch (requestError) {
+        setPairings([]);
+        throw requestError;
+      }
+    },
+    [get]
+  );
+
+  // ==========================================
+  // FETCH PRODUCTS BY CATEGORY
+  // ==========================================
+
+  const fetchByCategory = useCallback(
+    async (category) => {
+      if (!category) {
+        return fetchProducts();
+      }
+
+      return fetchProducts(
+        `?category=${encodeURIComponent(category)}`
+      );
+    },
+    [fetchProducts]
+  );
+
+  // ==========================================
+  // SEARCH PRODUCTS
+  // ==========================================
 
   const search = useCallback(
     async (query) => {
@@ -104,51 +143,55 @@ export default function useProducts() {
       }
 
       return fetchProducts(
-        `?search=${encodeURIComponent(
-          query.trim()
-        )}`
+        `?search=${encodeURIComponent(query.trim())}`
       );
     },
     [fetchProducts]
   );
 
-  const fetchCategories =
-    useCallback(async () => {
-      try {
-        const response = await get(
-          "/categories"
-        );
+  // ==========================================
+  // FETCH CATEGORIES
+  // ==========================================
 
-        const categoryList =
-          response?.categories ||
-          response?.data?.categories ||
-          response?.data ||
-          [];
+  const fetchCategories = useCallback(async () => {
+    try {
+      const response = await get("/categories");
 
-        const safeCategories =
-          Array.isArray(categoryList)
-            ? categoryList
-            : [];
+      const categoryList =
+        response?.categories ||
+        response?.data?.categories ||
+        response?.data ||
+        [];
 
-        setCategories(safeCategories);
+      const safeCategories = Array.isArray(categoryList)
+        ? categoryList
+        : [];
 
-        return safeCategories;
-      } catch (requestError) {
-        setCategories([]);
-        throw requestError;
-      }
-    }, [get]);
+      setCategories(safeCategories);
+
+      return safeCategories;
+    } catch (requestError) {
+      setCategories([]);
+      throw requestError;
+    }
+  }, [get]);
+
+  // ==========================================
+  // RETURN
+  // ==========================================
 
   return {
     products,
     categories,
     product,
+    pairings,
 
     loading,
     error,
 
     fetchProducts,
     fetchProduct,
+    fetchProductPairings,
     fetchByCategory,
     search,
     fetchCategories,

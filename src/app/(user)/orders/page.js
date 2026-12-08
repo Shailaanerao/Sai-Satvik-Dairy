@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { get } from "@/lib/api";
+import useAuth from "@/hooks/useAuth";
 
 import "./orders.css";
 
@@ -24,11 +26,15 @@ const PAYMENT_STATUSES = {
 };
 
 function formatDate(date) {
-  if (!date) {
+  if (!date) return "";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
     return "";
   }
 
-  return new Date(date).toLocaleString("en-IN", {
+  return parsedDate.toLocaleString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -42,19 +48,34 @@ function getOrderStatusLabel(status) {
 }
 
 function getPaymentStatusLabel(status) {
-  return (
-    PAYMENT_STATUSES[status] ||
-    status ||
-    "Unknown"
-  );
+  return PAYMENT_STATUSES[status] || status || "Unknown";
 }
 
 export default function OrdersPage() {
+  const router = useRouter();
+
+  const {
+    isAuthenticated,
+    loading: authLoading,
+  } = useAuth();
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchOrders = async () => {
+  useEffect(() => {
+    if (authLoading) return;
+
+    if (!isAuthenticated) {
+      router.replace(
+        `/login?redirect=${encodeURIComponent("/orders")}`
+      );
+    }
+  }, [authLoading, isAuthenticated, router]);
+
+  const fetchOrders = useCallback(async () => {
+    if (!isAuthenticated) return;
+
     try {
       setLoading(true);
       setError("");
@@ -62,16 +83,18 @@ export default function OrdersPage() {
       const response = await get("/orders");
 
       const orderList =
-        response?.orders ||
-        response?.data?.orders ||
-        response?.data ||
+        response?.orders ??
+        response?.data?.orders ??
+        response?.data ??
         [];
 
-      setOrders(
-        Array.isArray(orderList)
-          ? orderList
-          : []
-      );
+      if (!Array.isArray(orderList)) {
+        throw new Error(
+          "The server returned an invalid orders response."
+        );
+      }
+
+      setOrders(orderList);
     } catch (requestError) {
       console.error(
         "Fetch customer orders error:",
@@ -87,21 +110,48 @@ export default function OrdersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [isAuthenticated]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchOrders();
-  }, []);
+    if (authLoading || !isAuthenticated) return;
 
-  if (loading) {
+    const timeoutId = setTimeout(() => {
+      fetchOrders();
+    }, 0);
+
+    return () => {
+      clearTimeout(timeoutId);
+    };
+  }, [
+    authLoading,
+    isAuthenticated,
+    fetchOrders,
+  ]);
+
+  if (authLoading || !isAuthenticated || loading) {
+    const message =
+      !authLoading && !isAuthenticated
+        ? "Redirecting to login..."
+        : loading
+        ? "Loading your orders..."
+        : "Verifying your account...";
+
     return (
-      <main className="orders-page">
+      <main
+        className="orders-page"
+        role="status"
+        aria-live="polite"
+      >
         <div className="orders-container">
           <div className="orders-loading">
             <div className="orders-spinner" />
-            <h2>Loading your orders...</h2>
-            <p>Please wait while we fetch your orders.</p>
+
+            <h2>{message}</h2>
+
+            <p>
+              Please wait while we verify your account
+              and load your orders.
+            </p>
           </div>
         </div>
       </main>
@@ -120,8 +170,8 @@ export default function OrdersPage() {
             <h1>My Orders</h1>
 
             <p>
-              View your orders, payment status,
-              and delivery information.
+              View your orders, payment status, and
+              delivery information.
             </p>
           </div>
 
@@ -129,29 +179,36 @@ export default function OrdersPage() {
             type="button"
             onClick={fetchOrders}
             className="orders-refresh-btn"
+            disabled={loading}
           >
-            <span className="refresh-icon">↻</span>
+            <span
+              className="refresh-icon"
+              aria-hidden="true"
+            >
+              ↻
+            </span>
             Refresh
           </button>
         </header>
 
         {error && (
-          <div className="orders-error">
-            <div className="orders-error-icon">
+          <div className="orders-error" role="alert">
+            <div
+              className="orders-error-icon"
+              aria-hidden="true"
+            >
               !
             </div>
 
             <div>
-              <strong>
-                Unable to load orders
-              </strong>
-
+              <strong>Unable to load orders</strong>
               <p>{error}</p>
             </div>
 
             <button
               type="button"
               onClick={fetchOrders}
+              disabled={loading}
             >
               Try Again
             </button>
@@ -160,16 +217,18 @@ export default function OrdersPage() {
 
         {!error && orders.length === 0 && (
           <section className="orders-empty">
-            <div className="orders-empty-icon">
+            <div
+              className="orders-empty-icon"
+              aria-hidden="true"
+            >
               🛒
             </div>
 
             <h2>No orders yet</h2>
 
             <p>
-              You haven&apos;t placed any orders
-              yet. Start shopping to see your
-              orders here.
+              You haven&apos;t placed any orders yet.
+              Start shopping to see your orders here.
             </p>
 
             <Link
@@ -191,123 +250,133 @@ export default function OrdersPage() {
                   : "Orders"}
               </span>
 
-              <span>
-                Your recent orders
-              </span>
+              <span>Your recent orders</span>
             </div>
 
             <div className="orders-list">
-              {orders.map((order) => (
-                <article
-                  key={order.id}
-                  className="order-card"
-                >
-                  <div className="order-card-top">
-                    <div className="order-id-section">
-                      <span className="order-label">
-                        Order ID
-                      </span>
+              {orders.map((order) => {
+                const orderCode =
+                  order.public_order_code;
 
-                      <h2>
-                        #{order.id}
-                      </h2>
+                return (
+                  <article
+                    key={order.id}
+                    className="order-card"
+                  >
+                    <div className="order-card-top">
+                      <div className="order-id-section">
+                        <span className="order-label">
+                          Order ID
+                        </span>
 
-                      <p>
-                        {formatDate(
-                          order.created_at
-                        )}
-                      </p>
-                    </div>
+                        <h2>
+                          #{orderCode || order.id}
+                        </h2>
 
-                    <div className="order-status-section">
-                      <span
-                        className={`order-status order-status-${order.status}`}
-                      >
-                        <span className="status-dot" />
-                        {getOrderStatusLabel(
-                          order.status
-                        )}
-                      </span>
+                        <p>
+                          {formatDate(order.created_at)}
+                        </p>
+                      </div>
 
-                      <span
-                        className={`payment-status payment-status-${order.payment_status}`}
-                      >
-                        Payment:{" "}
-                        {getPaymentStatusLabel(
-                          order.payment_status
-                        )}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="order-divider" />
-
-                  <div className="order-items">
-                    <div className="order-items-header">
-                      <span>Items</span>
-                      <span>Amount</span>
-                    </div>
-
-                    {order.order_items?.map(
-                      (item) => (
-                        <div
-                          key={item.id}
-                          className="order-item"
+                      <div className="order-status-section">
+                        <span
+                          className={`order-status order-status-${order.status || "unknown"}`}
                         >
-                          <div className="order-item-info">
-                            <div className="order-item-icon">
-                              🥛
-                            </div>
+                          <span className="status-dot" />
 
-                            <div>
-                              <strong>
-                                {item.product_name}
-                              </strong>
+                          {getOrderStatusLabel(
+                            order.status
+                          )}
+                        </span>
 
-                              <span>
-                                Qty:{" "}
-                                {item.quantity}
-                              </span>
-                            </div>
-                          </div>
-
-                          <span className="order-item-price">
-                            ₹
-                            {Number(
-                              item.total_price || 0
-                            ).toFixed(2)}
-                          </span>
-                        </div>
-                      )
-                    )}
-                  </div>
-
-                  <div className="order-divider" />
-
-                  <div className="order-card-bottom">
-                    <div className="order-total">
-                      <span>
-                        Total Amount
-                      </span>
-
-                      <strong>
-                        ₹
-                        {Number(
-                          order.total_amount || 0
-                        ).toFixed(2)}
-                      </strong>
+                        <span
+                          className={`payment-status payment-status-${order.payment_status || "unknown"}`}
+                        >
+                          Payment:{" "}
+                          {getPaymentStatusLabel(
+                            order.payment_status
+                          )}
+                        </span>
+                      </div>
                     </div>
 
-                    <Link
-                      href={`/orders/${order.id}`}
-                      className="view-order-btn"
-                    >
-                      View Order
-                      <span>→</span>
-                    </Link>
-                  </div>
-                </article>
-              ))}
+                    <div className="order-divider" />
+
+                    <div className="order-items">
+                      <div className="order-items-header">
+                        <span>Items</span>
+                        <span>Amount</span>
+                      </div>
+
+                      {Array.isArray(order.order_items) &&
+                        order.order_items.map((item) => (
+                          <div
+                            key={item.id}
+                            className="order-item"
+                          >
+                            <div className="order-item-info">
+                              <div
+                                className="order-item-icon"
+                                aria-hidden="true"
+                              >
+                                🥛
+                              </div>
+
+                              <div>
+                                <strong>
+                                  {item.product_name ||
+                                    "Product"}
+                                </strong>
+
+                                <span>
+                                  Qty: {item.quantity ?? 0}
+                                </span>
+                              </div>
+                            </div>
+
+                            <span className="order-item-price">
+                              ₹
+                              {Number(
+                                item.total_price || 0
+                              ).toFixed(2)}
+                            </span>
+                          </div>
+                        ))}
+                    </div>
+
+                    <div className="order-divider" />
+
+                    <div className="order-card-bottom">
+                      <div className="order-total">
+                        <span>Total Amount</span>
+
+                        <strong>
+                          ₹
+                          {Number(
+                            order.total_amount || 0
+                          ).toFixed(2)}
+                        </strong>
+                      </div>
+
+                      {orderCode ? (
+                        <Link
+                          href={`/orders/sai-satvik-dairy-order/p/${encodeURIComponent(orderCode)}`}
+                          className="view-order-btn"
+                        >
+                          View Order
+                          <span aria-hidden="true">
+                            →
+                          </span>
+                        </Link>
+                      ) : (
+                        <span className="view-order-btn">
+                          Order link unavailable
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </>
         )}

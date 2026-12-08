@@ -1,28 +1,14 @@
 "use client";
 
-import NotificationDropdown from "../Notifications/NotificationDropdown";
-
 import NavbarCart from "./NavbarCart";
 import NavbarProfile from "./NavbarProfile";
+import "./NavbarActions.css";
 
 export default function NavbarActions() {
   return (
     <div className="navbar-actions">
-
-      {/* NOTIFICATION */}
-
-      <div className="notification-wrapper">
-        <NotificationDropdown />
-      </div>
-
-      {/* CART */}
-
-      <NavbarCart />
-
-      {/* PROFILE */}
-
       <NavbarProfile />
-
+      <NavbarCart />
     </div>
   );
 }

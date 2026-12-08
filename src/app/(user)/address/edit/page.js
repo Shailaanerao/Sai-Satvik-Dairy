@@ -35,9 +35,8 @@ function EditAddressContent() {
 
   useEffect(() => {
     if (!id) {
-      setLoading(false);
-      return;
-    }
+  return;
+}
 
     let cancelled = false;
 

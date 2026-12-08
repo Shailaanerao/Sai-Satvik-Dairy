@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect } from "react";
@@ -8,9 +9,7 @@ import Footer from "@/components/ui/Footer/Footer";
 
 import { supabase } from "@/lib/supabase";
 
-export default function UserLayout({
-  children,
-}) {
+export default function UserLayout({ children }) {
   const router = useRouter();
 
   useEffect(() => {
@@ -21,45 +20,21 @@ export default function UserLayout({
         data: { user },
       } = await supabase.auth.getUser();
 
-      if (!mounted) {
-        return;
-      }
+      if (!mounted || !user) return;
 
-      /*
-       * Guests are allowed to browse the customer
-       * area without logging in.
-       */
-      if (!user) {
-        return;
-      }
-
-      const {
-        data: profile,
-        error,
-      } = await supabase
+      const { data: profile, error } = await supabase
         .from("profiles")
         .select("role")
         .eq("id", user.id)
         .single();
 
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       if (error) {
-        console.error(
-          "Failed to check user role:",
-          error
-        );
-
+        console.error("Failed to check user role:", error);
         return;
       }
 
-      /*
-       * Admin users are redirected to the admin
-       * dashboard instead of staying in the
-       * customer area.
-       */
       if (profile?.role === "admin") {
         router.replace("/admin");
       }
@@ -76,9 +51,9 @@ export default function UserLayout({
     <>
       <Navbar />
 
-      <main className="user-page-content">
+      <div className="user-page-content">
         {children}
-      </main>
+      </div>
 
       <Footer />
     </>

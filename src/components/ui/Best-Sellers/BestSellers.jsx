@@ -1,14 +1,53 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import ProductGrid from "../Products-card/ProductGrid";
-import { products } from "@/app/data/productsData";
+import useProducts from "@/hooks/useProducts";
 
 import "./BestSellers.css";
 
 export default function BestSellers() {
-  const bestSellingProducts = products.filter(
-    (product) => product.bestSeller
-  );
+  const { fetchProducts } = useProducts();
+
+  const [bestSellingProducts, setBestSellingProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadBestSellers = async () => {
+      try {
+        const productList = await fetchProducts();
+
+        if (isMounted) {
+          const filteredProducts = productList.filter(
+            (product) => product.is_best_seller === true
+          );
+
+          setBestSellingProducts(filteredProducts);
+        }
+      } catch (error) {
+        console.error("Failed to load best sellers:", error);
+
+        if (isMounted) {
+          setBestSellingProducts([]);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadBestSellers();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [fetchProducts]);
 
   return (
     <section className="best-sellers-section">
@@ -24,30 +63,19 @@ export default function BestSellers() {
             </h2>
           </div>
 
-          <p className="best-sellers-description">
-            Loved by families every day, these are some of our most popular
-            dairy products.
-          </p>
-        </div>
-
-        <ProductGrid
-          products={bestSellingProducts}
-          className="best-sellers-grid"
-          emptyTitle="Best sellers are coming soon"
-          emptyMessage="Please check back shortly."
-        />
-
-        <div className="best-sellers-footer">
-          <Link href="/products" className="best-sellers-btn">
-            Explore All Products
+          <Link
+            href="/products?section=best-sellers"
+            className="best-sellers-view-btn"
+          >
+            View All
 
             <svg
-              width="18"
-              height="18"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -57,6 +85,15 @@ export default function BestSellers() {
             </svg>
           </Link>
         </div>
+
+        {!isLoading && (
+          <ProductGrid
+            products={bestSellingProducts}
+            className="best-sellers-grid"
+            emptyTitle="Best sellers are coming soon"
+            emptyMessage="Please check back shortly."
+          />
+        )}
       </div>
     </section>
   );

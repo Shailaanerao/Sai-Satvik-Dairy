@@ -1,156 +1,186 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import Image from "next/image";
 import "./Ourpromise.css";
 
 const promises = [
   {
     id: 1,
     title: "Farm Fresh",
-    description:
-      "Fresh dairy products sourced directly from trusted farms and prepared with care.",
-    icon: (
-      <svg
-        width="30"
-        height="30"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 2C8.5 6 5 9.2 5 13.5a7 7 0 0 0 14 0C19 9.2 15.5 6 12 2Z" />
-        <path d="M8.5 14.5a4 4 0 0 0 4 4" />
-      </svg>
-    ),
+    description: "Fresh dairy goodness sourced from trusted farms.",
+    image: "/about-dairy.jpg",
+    imageAlt: "Sai Satvik dairy farm",
+    tag: "FRESH FROM FARM",
   },
-
   {
     id: 2,
     title: "Natural & Pure",
-    description:
-      "We believe in simple, wholesome dairy made without unnecessary additives or preservatives.",
-    icon: (
-      <svg
-        width="30"
-        height="30"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 3C8 7 5 10 5 14a7 7 0 0 0 14 0c0-4-3-7-7-11Z" />
-        <path d="M9 15c.4 1.5 1.5 2.5 3 3" />
-      </svg>
-    ),
+    description: "Wholesome dairy made with care and simplicity.",
+    image: "/milk.jpg",
+    imageAlt: "Fresh milk",
+    tag: "PURE GOODNESS",
   },
-
   {
     id: 3,
     title: "Quality Tested",
-    description:
-      "Every product goes through quality checks to maintain freshness, purity and consistency.",
-    icon: (
-      <svg
-        width="30"
-        height="30"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 3 20 7v5c0 4.8-3.3 8.5-8 10-4.7-1.5-8-5.2-8-10V7l8-4Z" />
-        <path d="m9 12 2 2 4-4" />
-      </svg>
-    ),
+    description: "Quality checks that help maintain freshness and consistency.",
+    image: "/paneer.jpg",
+    imageAlt: "Fresh dairy paneer",
+    tag: "QUALITY FIRST",
   },
-
   {
     id: 4,
     title: "Freshly Delivered",
-    description:
-      "From our dairy farm to your doorstep, we work to deliver freshness every day.",
-    icon: (
-      <svg
-        width="30"
-        height="30"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M3 6h11v11H3z" />
-        <path d="M14 10h4l3 3v4h-7z" />
-        <circle cx="7" cy="19" r="2" />
-        <circle cx="18" cy="19" r="2" />
-      </svg>
-    ),
+    description: "Carefully delivered from our dairy to your doorstep.",
+    image: "/banner/banner1.jpg",
+    imageAlt: "Sai Satvik dairy delivery",
+    tag: "AT YOUR DOORSTEP",
   },
 ];
 
 export default function OurPromise() {
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+
+    if (!section) return;
+
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      section.classList.add("promise-visible");
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          section.classList.add("promise-visible");
+          observer.unobserve(section);
+        }
+      },
+      {
+        threshold: 0.08,
+        rootMargin: "0px 0px -20px 0px",
+      }
+    );
+
+    observer.observe(section);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="promise-section">
+    <section
+      id="our-promise"
+      className="promise-section"
+      ref={sectionRef}
+      aria-labelledby="promise-title"
+    >
+      {/* Animated background */}
+      <div className="promise-background" aria-hidden="true">
+        <span className="promise-glow promise-glow-one" />
+        <span className="promise-glow promise-glow-two" />
+        <span className="promise-orbit promise-orbit-one" />
+        <span className="promise-orbit promise-orbit-two" />
+
+        <span className="promise-particle promise-particle-one" />
+        <span className="promise-particle promise-particle-two" />
+        <span className="promise-particle promise-particle-three" />
+        <span className="promise-particle promise-particle-four" />
+      </div>
 
       <div className="promise-container">
-
-        {/* Section Heading */}
-
-        <div className="promise-heading">
-
+        {/* Compact heading */}
+        <div className="promise-heading promise-reveal">
           <span className="promise-label">
+            <span className="promise-label-dot" />
             WHY SAI SATVIK
           </span>
 
-          <h2 className="promise-title">
-            Our Promise to
-            <span> Your Family</span>
+          <h2 className="promise-title" id="promise-title">
+            Our Promise to Your Family
           </h2>
 
           <p className="promise-intro">
-            From the care we give our cows to the way we prepare
-            and deliver our products, we are committed to bringing
-            goodness and freshness to your everyday table.
+            Freshness, purity and care in everything we bring to your table.
           </p>
 
+          <div className="promise-heading-decoration" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
         </div>
 
-
-        {/* Promise Cards */}
-
+        {/* Four promise cards */}
         <div className="promise-grid">
-
-          {promises.map((promise) => (
-            <div
-              className="promise-card"
+          {promises.map((promise, index) => (
+            <article
+              className="promise-card promise-reveal"
               key={promise.id}
+              style={{ "--card-index": index }}
             >
+              <div className="promise-image-wrap">
+                <Image
+                  src={promise.image}
+                  alt={promise.imageAlt}
+                  fill
+                  sizes="(max-width: 600px) 76vw, (max-width: 1000px) 24vw, 25vw"
+                  className="promise-image"
+                  priority={index === 0}
+                />
 
-              <div className="promise-icon">
-                {promise.icon}
+                <div className="promise-image-overlay" />
+
+                <span className="promise-number">
+                  0{promise.id}
+                </span>
+
+                <span className="promise-image-tag">
+                  {promise.tag}
+                </span>
+
+                <span className="promise-image-sparkle" aria-hidden="true">
+                  ✦
+                </span>
               </div>
 
-              <h3 className="promise-card-title">
-                {promise.title}
-              </h3>
+              <div className="promise-card-content">
+                <span className="promise-card-indicator" />
 
-              <p className="promise-card-description">
-                {promise.description}
-              </p>
+                <h3 className="promise-card-title">
+                  {promise.title}
+                </h3>
 
-            </div>
+                <p className="promise-card-description">
+                  {promise.description}
+                </p>
+
+                <span className="promise-card-bottom-line" />
+              </div>
+            </article>
           ))}
-
         </div>
 
-      </div>
+        {/* Closing message */}
+        <div className="promise-closing promise-reveal">
+          <span className="promise-closing-leaf" aria-hidden="true">
+            ✦
+          </span>
 
+          <p>
+            Everyday goodness, thoughtfully brought to your table.
+          </p>
+
+          <span className="promise-closing-leaf" aria-hidden="true">
+            ✦
+          </span>
+        </div>
+      </div>
     </section>
   );
 }

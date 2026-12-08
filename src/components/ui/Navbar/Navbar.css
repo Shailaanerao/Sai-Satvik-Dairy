@@ -1,697 +1,124 @@
+
 /* =========================================================
-   SAI SATVIK DAIRY — NAVBAR
-   Matches current Navbar.jsx components
-   Clean • Minimal • Premium • Responsive
+   SAI SATVIK DAIRY
+   PREMIUM STICKY MAIN NAVBAR
+   Deep Green | Ivory | Sage | Muted Gold
+
+   Main navbar: always visible and sticky
+   Category bar: full-width background
 ========================================================= */
 
 :root {
-  --primary-green: #23482a;
-  --primary-green-dark: #19381f;
-  --brand-green: #315b35;
-  --brand-green-light: #527843;
-  --light-green: #719d45;
+  --ss-green: #23482a;
+  --ss-green-dark: #19381f;
+  --ss-green-light: #edf3e9;
+  --ss-cream: #fbfaf6;
+  --ss-white: #ffffff;
+  --ss-text: #303d33;
+  --ss-muted: #858e85;
+  --ss-gold: #a18142;
+  --ss-border: #e9ede6;
 
-  --white: #ffffff;
-  --light-bg: #f8f6f0;
-  --soft-green: #f2f6ee;
+  --ss-font: var(--font-primary, "Inter"), Arial, sans-serif;
 
-  --border-color: #e5e5e5;
-  --border-light: #eeeeee;
-  --border-green: #dce7d9;
-
-  --text-dark: #222222;
-  --text-muted: #666666;
-  --text-light: #858b87;
-
-  --shadow-soft: 0 4px 16px rgba(35, 72, 42, 0.08);
-  --shadow-medium: 0 10px 28px rgba(35, 72, 42, 0.13);
+  --ss-shadow-soft: 0 4px 18px rgba(25, 56, 31, 0.055);
+  --ss-shadow-hover: 0 8px 24px rgba(25, 56, 31, 0.11);
 }
 
-
 /* =========================================================
-   MAIN NAVBAR
+   MAIN STICKY HEADER
+
+   IMPORTANT:
+   No horizontal padding here.
+   This allows the category background to reach both edges.
 ========================================================= */
 
 .navbar-container {
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: 1500;
+
+  display: block;
 
   width: 100%;
-  min-height: 68px;
+  max-width: none;
 
-  display: flex;
-  align-items: center;
-
-  gap: 16px;
-  padding: 7px 20px;
+  margin: 0;
+  padding: 0;
 
   box-sizing: border-box;
 
   background: rgba(255, 255, 255, 0.98);
 
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid rgba(35, 72, 42, 0.09);
 
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.035);
+  box-shadow: 0 3px 16px rgba(25, 56, 31, 0.045);
 
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Arial,
-    sans-serif;
+  font-family: var(--ss-font);
+
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
-
 /* =========================================================
-   LEFT SECTION
+   MAIN NAVBAR ROW
+
+   Horizontal spacing belongs here, not on the header.
 ========================================================= */
 
-.navbar-left {
-  flex: 0 0 auto;
+.navbar-main-row {
+  display: grid;
 
+  grid-template-columns: 255px minmax(240px, 1fr) 210px;
+
+  align-items: center;
+  gap: 30px;
+
+  width: 100%;
+  max-width: 1500px;
+
+  min-height: 68px;
+
+  margin: 0 auto;
+  padding: 7px 4%;
+
+  box-sizing: border-box;
+
+  visibility: visible;
+  opacity: 1;
+}
+
+.navbar-left {
   display: flex;
   align-items: center;
-
-  gap: 8px;
 
   min-width: 0;
 }
 
-
 /* =========================================================
-   MENU BUTTON
+   MOBILE MENU BUTTON
 ========================================================= */
 
 .menu-toggle {
-  width: 32px;
-  height: 32px;
+  display: none;
 
-  flex: 0 0 32px;
+  flex-shrink: 0;
 
-  display: flex;
+  width: 38px;
+  height: 38px;
+
+  padding: 9px;
+
   flex-direction: column;
   align-items: center;
   justify-content: center;
 
   gap: 4px;
 
-  padding: 0;
+  border: 1px solid #e4eae1;
+  border-radius: 10px;
 
-  border: 0;
-  border-radius: 7px;
-
-  background: transparent;
-
-  color: var(--primary-green);
-
-  cursor: pointer;
-
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-
-.menu-toggle:hover {
-  background: var(--soft-green);
-  color: var(--primary-green-dark);
-}
-
-.menu-toggle span {
-  display: block;
-
-  width: 18px;
-  height: 1.6px;
-
-  border-radius: 3px;
-
-  background: currentColor;
-}
-
-
-/* =========================================================
-   BRAND
-========================================================= */
-
-.brand-logo {
-  display: flex;
-  align-items: center;
-
-  gap: 9px;
-
-  flex: 0 0 auto;
-
-  cursor: default;
-  user-select: none;
-}
-
-
-/* =========================================================
-   LOGO IMAGE
-========================================================= */
-
-.logo-icon-wrapper {
-  width: 52px;
-  height: 52px;
-
-  min-width: 52px;
-  min-height: 52px;
-
-  max-width: 52px;
-  max-height: 52px;
-
-  flex: 0 0 52px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  overflow: hidden;
-
-  border-radius: 50%;
-
-  background: #f1ede4;
-
-  border: 1px solid rgba(35, 72, 42, 0.08);
-
-  box-shadow:
-    0 2px 7px rgba(35, 72, 42, 0.08);
-
-  box-sizing: border-box;
-}
-
-.brand-logo-img {
-  display: block;
-
-  width: 100%;
-  height: 100%;
-
-  object-fit: cover;
-
-  border-radius: 50%;
-}
-
-
-/* =========================================================
-   BRAND TEXT
-========================================================= */
-
-.brand-text {
-  width: 132px;
-  min-width: 132px;
-
-  display: flex;
-  flex-direction: column;
-
-  align-items: center;
-  justify-content: center;
-
-  text-align: center;
-
-  line-height: 1;
-}
-
-
-/* =========================================================
-   BRAND TITLE
-========================================================= */
-
-.brand-title {
-  display: block;
-
-  margin: 0;
-
-  color: var(--primary-green);
-
-  font-family:
-    Georgia,
-    "Times New Roman",
-    serif;
-
-  font-size: 1.22rem;
-  font-weight: 700;
-
-  line-height: 1.05;
-
-  letter-spacing: -0.015em;
-
-  white-space: nowrap;
-}
-
-
-/* =========================================================
-   BRAND SUBTITLE
-========================================================= */
-
-.brand-subtitle {
-  width: 100%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 6px;
-
-  margin-top: 6px;
-
-  color: var(--brand-green);
-
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
-  font-size: 0.47rem;
-  font-weight: 700;
-
-  line-height: 1.1;
-
-  letter-spacing: 0.12em;
-
-  white-space: nowrap;
-}
-
-.brand-subtitle::before,
-.brand-subtitle::after {
-  content: "";
-
-  display: block;
-
-  flex: 1;
-
-  height: 1px;
-
-  min-width: 12px;
-  max-width: 22px;
-
-  background: var(--brand-green);
-
-  opacity: 0.65;
-}
-
-
-/* =========================================================
-   PURE FOR SURE
-========================================================= */
-
-.brand-subtitle1 {
-  display: block;
-
-  margin-top: 5px;
-
-  color: var(--brand-green);
-
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
-  font-size: 0.46rem;
-  font-weight: 700;
-
-  line-height: 1.1;
-
-  letter-spacing: 0.16em;
-
-  white-space: nowrap;
-}
-
-
-/* =========================================================
-   SEARCH WRAPPER
-========================================================= */
-
-.navbar-search-wrapper {
-  flex: 1 1 auto;
-
-  min-width: 180px;
-  max-width: 560px;
-
-  display: flex;
-  align-items: center;
-
-  position: relative;
-
-  z-index: 100;
-}
-
-
-/* =========================================================
-   SEARCH CONTAINER
-========================================================= */
-
-.search-container {
-  position: relative;
-
-  width: 100%;
-  height: 40px;
-
-  display: flex;
-  align-items: center;
-
-  overflow: visible;
-
-  border: 1px solid var(--border-color);
-
-  border-radius: 9px;
-
-  background: var(--white);
-
-  box-sizing: border-box;
-
-  transition: border-color 0.2s ease;
-}
-
-
-/* =========================================================
-   SEARCH FOCUS
-   NO GREEN RECTANGLE / NO GREEN GLOW
-========================================================= */
-
-.search-container:focus,
-.search-container:focus-within {
-  border-color: var(--border-color) !important;
-
-  outline: none !important;
-
-  box-shadow: none !important;
-}
-
-
-/* =========================================================
-   SEARCH DIVIDER
-========================================================= */
-
-.search-divider {
-  width: 1px;
-  height: 21px;
-
-  flex: 0 0 1px;
-
-  background: #eeeeee;
-}
-
-
-/* =========================================================
-   SEARCH BAR
-========================================================= */
-
-.search-bar {
-  flex: 1 1 auto;
-
-  min-width: 0;
-
-  height: 100%;
-
-  display: flex;
-  align-items: center;
-
-  position: relative;
-}
-
-
-/* =========================================================
-   SEARCH LEADING ICON
-========================================================= */
-
-.search-leading-icon {
-  flex: 0 0 auto;
-
-  margin-left: 11px;
-
-  color: #7d8580;
-}
-
-
-/* =========================================================
-   SEARCH INPUT
-========================================================= */
-
-.search-bar input {
-  flex: 1 1 auto;
-
-  width: 100%;
-  min-width: 0;
-
-  height: 100%;
-
-  padding: 0 8px;
-
-  border: 0;
-
-  outline: none !important;
-
-  box-shadow: none !important;
-
-  background: transparent;
-
-  color: var(--text-dark);
-
-  font-family: inherit;
-
-  font-size: 12px;
-}
-
-
-/* =========================================================
-   INPUT FOCUS — REMOVE ALL BROWSER OUTLINE
-========================================================= */
-
-.search-bar input:focus,
-.search-bar input:focus-visible,
-.search-bar input:active {
-  border: 0 !important;
-
-  outline: none !important;
-
-  box-shadow: none !important;
-
-  background: transparent;
-}
-
-
-/* =========================================================
-   SEARCH PLACEHOLDER
-========================================================= */
-
-.search-bar input::placeholder {
-  color: #9a9f9b;
-}
-
-
-/* =========================================================
-   REMOVE SEARCH CANCEL BUTTON
-========================================================= */
-
-.search-bar input::-webkit-search-cancel-button {
-  display: none;
-}
-
-
-/* =========================================================
-   CLEAR SEARCH
-========================================================= */
-
-.clear-search {
-  width: 25px;
-  height: 25px;
-
-  flex: 0 0 25px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  margin-right: 2px;
-
-  padding: 0;
-
-  border: 0;
-
-  border-radius: 50%;
-
-  background: transparent;
-
-  color: #7d8580;
-
-  font-size: 17px;
-
-  line-height: 1;
-
-  cursor: pointer;
-}
-
-.clear-search:hover {
-  background: var(--soft-green);
-
-  color: var(--primary-green);
-}
-
-
-/* =========================================================
-   SEARCH BUTTON
-========================================================= */
-
-.search-btn {
-  width: 40px;
-  height: 100%;
-
-  flex: 0 0 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 0;
-
-  border: 0;
-
-  border-left: 1px solid var(--border-light);
-
-  border-radius: 0 8px 8px 0;
-
-  background: transparent;
-
-  color: var(--primary-green);
-
-  cursor: pointer;
-
-  transition: color 0.2s ease;
-}
-
-.search-btn:hover {
-  background: transparent;
-
-  color: var(--primary-green-dark);
-
-  box-shadow: none;
-}
-
-.search-btn:active {
-  background: transparent;
-}
-
-.search-btn:focus,
-.search-btn:focus-visible {
-  outline: none;
-
-  box-shadow: none;
-}
-
-.search-btn svg {
-  width: 17px;
-  height: 17px;
-}
-
-
-/* =========================================================
-   NAVIGATION LINKS
-========================================================= */
-
-.nav-links {
-  flex: 0 0 auto;
-
-  display: flex;
-  align-items: center;
-
-  gap: 19px;
-
-  white-space: nowrap;
-}
-
-.nav-link {
-  position: relative;
-
-  padding: 8px 0;
-
-  color: var(--text-muted);
-
-  text-decoration: none;
-
-  font-size: 12px;
-  font-weight: 500;
-
-  white-space: nowrap;
-
-  transition: color 0.2s ease;
-}
-
-.nav-link:hover {
-  color: var(--primary-green);
-}
-
-.nav-link.active {
-  color: var(--primary-green);
-
-  font-weight: 600;
-}
-
-.nav-link.active::after {
-  content: "";
-
-  position: absolute;
-
-  left: 50%;
-  bottom: 1px;
-
-  width: 18px;
-  height: 2px;
-
-  transform: translateX(-50%);
-
-  border-radius: 2px;
-
-  background: var(--light-green);
-}
-
-
-/* =========================================================
-   RIGHT ACTIONS
-========================================================= */
-
-.navbar-actions {
-  flex: 0 0 auto;
-
-  display: flex;
-  align-items: center;
-
-  gap: 7px;
-}
-
-
-/* =========================================================
-   ACTION BUTTON BASE
-========================================================= */
-
-.action-btn,
-.cart-circle-btn {
-  position: relative;
-
-  width: 38px;
-  height: 38px;
-
-  min-width: 38px;
-  min-height: 38px;
-
-  flex: 0 0 38px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  box-sizing: border-box;
-
-  border: 1px solid var(--border-color);
-
-  border-radius: 50%;
-
-  background: var(--white);
-
-  color: var(--primary-green);
-
-  text-decoration: none;
+  background: var(--ss-white);
 
   cursor: pointer;
 
@@ -702,778 +129,482 @@
     transform 0.2s ease;
 }
 
-.action-btn:hover,
-.cart-circle-btn:hover {
-  background: var(--soft-green);
+.menu-toggle:hover {
+  background: var(--ss-green-light);
+  border-color: #c8d8c3;
 
-  border-color: var(--border-green);
-
-  box-shadow: var(--shadow-soft);
-
-  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(35, 72, 42, 0.08);
 }
 
-.action-btn:focus,
-.action-btn:focus-visible,
-.cart-circle-btn:focus,
-.cart-circle-btn:focus-visible {
-  outline: none;
-
-  box-shadow: none;
+.menu-toggle:active {
+  transform: scale(0.96);
 }
 
-.action-btn svg,
-.cart-circle-btn svg {
-  width: 18px;
-  height: 18px;
-}
+.menu-toggle span {
+  display: block;
 
+  width: 17px;
+  height: 2px;
+
+  border-radius: 5px;
+
+  background: var(--ss-green);
+}
 
 /* =========================================================
-   NOTIFICATION
+   LEGACY SECONDARY NAVIGATION
 ========================================================= */
 
-.notification-wrapper {
-  position: relative;
-
-  width: 38px;
-  height: 38px;
-
-  flex: 0 0 38px;
-
+.navbar-navigation-row {
   display: flex;
+
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+
+  width: 100%;
+  max-width: 1500px;
+
+  min-height: 43px;
+
+  margin: 0 auto;
+
+  border-top: 1px solid #f0f1ec;
 }
 
-.notification-wrapper button {
-  width: 38px;
-  height: 38px;
-
-  border-radius: 50%;
-
-  border: 1px solid var(--border-color);
-
-  background: var(--white);
-
-  color: var(--primary-green);
-
-  cursor: pointer;
-
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.notification-wrapper button:hover {
-  background: var(--soft-green);
-
-  border-color: var(--border-green);
-
-  box-shadow: var(--shadow-soft);
-}
-
-.notification-wrapper button:focus,
-.notification-wrapper button:focus-visible {
-  outline: none;
-
-  box-shadow: none;
-}
-
-
-/* =========================================================
-   CART BADGE
-========================================================= */
-
-.cart-badge-pulse {
-  position: absolute;
-
-  top: -4px;
-  right: -4px;
-
-  min-width: 17px;
-  height: 17px;
-
-  padding: 0 4px;
-
+.navbar-primary-navigation {
   display: flex;
-  align-items: center;
-  justify-content: center;
 
-  box-sizing: border-box;
-
-  border: 2px solid var(--white);
-
-  border-radius: 50%;
-
-  background: var(--primary-green);
-
-  color: var(--white);
-
-  font-size: 8px;
-
-  font-weight: 700;
-
-  line-height: 1;
-
-  z-index: 2;
-}
-
-
-/* =========================================================
-   USER PROFILE
-========================================================= */
-
-.user-profile {
-  display: flex;
   align-items: center;
 
-  gap: 8px;
+  gap: 30px;
 
   min-width: 0;
+  height: 43px;
+}
 
-  color: inherit;
+.navbar-navigation-link {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+
+  height: 100%;
+
+  color: #4a574c;
 
   text-decoration: none;
 
-  cursor: pointer;
+  font-family: var(--ss-font);
+  font-size: 12px;
+  font-weight: 550;
+
+  white-space: nowrap;
+
+  transition: color 0.2s ease;
 }
 
-.profile-avatar {
-  width: 38px;
-  height: 38px;
+.navbar-navigation-link::after {
+  position: absolute;
 
-  min-width: 38px;
-  min-height: 38px;
+  right: 0;
+  bottom: 0;
+  left: 0;
 
-  max-width: 38px;
-  max-height: 38px;
+  height: 2px;
 
-  flex: 0 0 38px;
+  content: "";
 
+  background: var(--ss-green);
+
+  border-radius: 5px 5px 0 0;
+
+  transform: scaleX(0);
+  transform-origin: center;
+
+  transition: transform 0.22s ease;
+}
+
+.navbar-navigation-link:hover {
+  color: var(--ss-green);
+}
+
+.navbar-navigation-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* =========================================================
+   TRUST LABEL
+========================================================= */
+
+.navbar-trust-label {
   display: flex;
-  align-items: center;
-  justify-content: center;
 
-  box-sizing: border-box;
+  align-items: center;
+  gap: 7px;
+
+  color: #718071;
+
+  font-family: var(--ss-font);
+  font-size: 10px;
+  font-weight: 500;
+
+  white-space: nowrap;
+}
+
+.navbar-trust-dot {
+  width: 7px;
+  height: 7px;
+
+  flex: 0 0 7px;
 
   border-radius: 50%;
 
-  background: var(--primary-green);
+  background: #83a66c;
 
-  color: var(--white);
-
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
+  box-shadow: 0 0 0 3px rgba(131, 166, 108, 0.12);
 }
-
-.user-profile:hover .profile-avatar {
-  background: var(--primary-green-dark);
-
-  transform: translateY(-1px);
-}
-
-.profile-avatar svg {
-  width: 18px;
-  height: 18px;
-}
-
 
 /* =========================================================
-   PROFILE TEXT
+   LEGACY CATEGORY DROPDOWN
 ========================================================= */
 
-.profile-info {
-  min-width: 75px;
-
-  display: flex;
-  flex-direction: column;
-
-  gap: 3px;
-}
-
-.user-greeting {
-  color: #8a918c;
-
-  font-size: 9px;
-
-  line-height: 1.1;
-
-  white-space: nowrap;
-}
-
-.user-account {
+.navbar-primary-navigation .category-dropdown {
   display: flex;
   align-items: center;
 
-  gap: 4px;
+  height: 43px;
 
-  color: var(--primary-green);
+  z-index: 1650;
+}
 
-  font-size: 11px;
+.navbar-primary-navigation .category-dropdown-trigger {
+  display: inline-flex;
 
-  font-weight: 600;
+  align-items: center;
+  justify-content: center;
+
+  height: 100%;
+
+  gap: 7px;
+  padding: 0 13px;
+
+  color: var(--ss-green);
+
+  background: #f1f5ee;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  font-family: var(--ss-font);
+  font-size: 12px;
+  font-weight: 650;
 
   white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
-.user-account svg {
-  width: 9px;
-  height: 9px;
+.navbar-primary-navigation .category-dropdown-trigger:hover {
+  color: var(--ss-white);
+
+  background: var(--ss-green);
+  border-color: var(--ss-green);
 }
 
+.navbar-primary-navigation .category-dropdown-trigger svg {
+  transition: transform 0.2s ease;
+}
+
+.navbar-primary-navigation
+.category-dropdown-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.navbar-primary-navigation .category-dropdown-menu {
+  position: absolute;
+
+  top: calc(100% + 5px);
+  left: 0;
+
+  z-index: 1800;
+
+  width: 225px;
+  max-height: 360px;
+
+  padding: 7px;
+
+  overflow-y: auto;
+
+  box-sizing: border-box;
+
+  background: var(--ss-white);
+
+  border: 1px solid #e2e9df;
+  border-radius: 11px;
+
+  box-shadow:
+    0 15px 35px rgba(35, 72, 42, 0.14),
+    0 3px 10px rgba(35, 72, 42, 0.05);
+}
+
+.navbar-primary-navigation .category-dropdown-item {
+  width: 100%;
+
+  padding: 10px 11px;
+
+  color: #465248;
+
+  background: transparent;
+
+  border: none;
+  border-radius: 7px;
+
+  text-align: left;
+
+  font-family: var(--ss-font);
+  font-size: 12px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    color 0.18s ease,
+    background 0.18s ease,
+    padding-left 0.18s ease;
+}
+
+.navbar-primary-navigation .category-dropdown-item:hover {
+  padding-left: 15px;
+
+  color: var(--ss-green);
+
+  background: #f0f5ed;
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.navbar-container button:focus-visible,
+.navbar-container a:focus-visible {
+  outline: 2px solid #7fa36c;
+  outline-offset: 3px;
+}
+
+.navbar-container input:focus-visible {
+  outline: none;
+}
+
+/* =========================================================
+   LAPTOP
+========================================================= */
+
+@media (max-width: 1200px) {
+  .navbar-main-row {
+    grid-template-columns: 225px minmax(180px, 1fr) 190px;
+    gap: 20px;
+  }
+
+  .navbar-primary-navigation {
+    gap: 22px;
+  }
+}
 
 /* =========================================================
    TABLET
 ========================================================= */
 
-@media (max-width: 1250px) {
-
+@media (max-width: 900px) {
   .navbar-container {
-    gap: 11px;
-
-    padding-left: 15px;
-    padding-right: 15px;
+    padding: 0;
   }
 
-  .nav-links {
-    gap: 13px;
+  .navbar-main-row {
+    grid-template-columns: 200px minmax(145px, 1fr) 165px;
+
+    gap: 14px;
+
+    min-height: 64px;
+
+    padding-right: 3%;
+    padding-left: 3%;
   }
 
-  .nav-link {
+  .navbar-navigation-row {
+    min-height: 41px;
+  }
+
+  .navbar-primary-navigation {
+    height: 41px;
+    gap: 17px;
+  }
+
+  .navbar-navigation-link {
     font-size: 11px;
   }
 
-  .navbar-search-wrapper {
-    max-width: 470px;
-  }
-
-  .profile-info {
-    display: none;
+  .navbar-trust-label {
+    font-size: 9px;
   }
 }
-
-
-/* =========================================================
-   SMALL TABLET
-========================================================= */
-
-@media (max-width: 1050px) {
-
-  .navbar-container {
-    gap: 9px;
-  }
-
-  .nav-links {
-    gap: 10px;
-  }
-
-  .nav-link {
-    font-size: 10.5px;
-  }
-
-  .brand-text {
-    width: 112px;
-    min-width: 112px;
-  }
-
-  .brand-title {
-    font-size: 1.05rem;
-  }
-
-  .brand-subtitle {
-    font-size: 0.41rem;
-  }
-
-  .brand-subtitle1 {
-    font-size: 0.4rem;
-  }
-
-  .logo-icon-wrapper {
-    width: 46px;
-    height: 46px;
-
-    min-width: 46px;
-    min-height: 46px;
-
-    max-width: 46px;
-    max-height: 46px;
-
-    flex-basis: 46px;
-  }
-
-  .navbar-search-wrapper {
-    max-width: 420px;
-  }
-}
-
-
-/* =========================================================
-   TABLET / MOBILE NAVIGATION
-========================================================= */
-
-@media (max-width: 900px) {
-
-  .navbar-container {
-    min-height: 62px;
-
-    padding: 6px 12px;
-
-    gap: 8px;
-  }
-
-  .nav-links {
-    display: none;
-  }
-
-  .navbar-search-wrapper {
-    max-width: none;
-
-    min-width: 150px;
-  }
-
-  .navbar-actions {
-    gap: 5px;
-  }
-
-  .profile-info {
-    display: none;
-  }
-}
-
 
 /* =========================================================
    MOBILE
 ========================================================= */
 
 @media (max-width: 680px) {
-
   .navbar-container {
-    min-height: 60px;
+    padding: 0;
+  }
 
-    padding: 6px 10px;
+  .navbar-main-row {
+    grid-template-columns: minmax(0, 1fr) max-content;
 
-    gap: 6px;
+    grid-template-areas:
+      "brand actions"
+      "search search";
+
+    gap: 9px 8px;
+
+    min-height: auto;
+
+    padding: 8px 13px 10px;
   }
 
   .navbar-left {
-    gap: 5px;
+    grid-area: brand;
+    gap: 9px;
   }
 
   .menu-toggle {
-    width: 29px;
-    height: 29px;
+    display: flex;
 
-    flex-basis: 29px;
+    width: 33px;
+    height: 33px;
   }
 
-  .menu-toggle span {
-    width: 17px;
+  .navbar-navigation-row {
+    min-height: 42px;
+
+    margin: 0 -13px;
+
+    padding: 0 13px;
+
+    overflow: visible;
+
+    background: var(--ss-white);
   }
 
-  .logo-icon-wrapper {
-    width: 40px;
-    height: 40px;
+  .navbar-primary-navigation {
+    display: flex;
 
-    min-width: 40px;
-    min-height: 40px;
+    width: 100%;
+    height: 42px;
 
-    max-width: 40px;
-    max-height: 40px;
+    gap: 19px;
 
-    flex-basis: 40px;
+    overflow-x: auto;
+    overflow-y: visible;
+
+    scrollbar-width: none;
+    white-space: nowrap;
   }
 
-  .brand-text {
-    width: 105px;
-    min-width: 105px;
+  .navbar-primary-navigation::-webkit-scrollbar {
+    display: none;
   }
 
-  .brand-title {
-    font-size: 0.98rem;
+  .navbar-primary-navigation .category-dropdown {
+    height: 32px;
+    align-self: center;
   }
 
-  .brand-subtitle {
-    margin-top: 4px;
+  .navbar-primary-navigation .category-dropdown-trigger {
+    height: 32px;
+    padding: 0 11px;
 
-    font-size: 0.37rem;
-
-    letter-spacing: 0.08em;
-
-    gap: 4px;
+    font-size: 11px;
   }
 
-  .brand-subtitle::before,
-  .brand-subtitle::after {
-    min-width: 9px;
-    max-width: 14px;
+  .navbar-navigation-link {
+    flex-shrink: 0;
+    font-size: 11px;
   }
 
-  .brand-subtitle1 {
-    margin-top: 4px;
-
-    font-size: 0.36rem;
-
-    letter-spacing: 0.11em;
-  }
-
-  .search-container {
-    height: 37px;
-  }
-
-  .search-leading-icon {
-    margin-left: 8px;
-
-    width: 15px;
-    height: 15px;
-  }
-
-  .search-bar input {
-    padding: 0 6px;
-
-    font-size: 10px;
-  }
-
-  .search-btn {
-    width: 36px;
-
-    flex-basis: 36px;
-  }
-
-  .search-btn svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .action-btn,
-  .cart-circle-btn,
-  .notification-wrapper,
-  .notification-wrapper button {
-    width: 35px;
-    height: 35px;
-
-    min-width: 35px;
-    min-height: 35px;
-
-    flex-basis: 35px;
-  }
-
-  .profile-avatar {
-    width: 35px;
-    height: 35px;
-
-    min-width: 35px;
-    min-height: 35px;
-
-    max-width: 35px;
-    max-height: 35px;
-
-    flex-basis: 35px;
-  }
-
-  .navbar-actions {
-    gap: 4px;
+  .navbar-trust-label {
+    display: none;
   }
 }
-
 
 /* =========================================================
    SMALL MOBILE
 ========================================================= */
 
-@media (max-width: 600px) {
+@media (max-width: 400px) {
+  .navbar-main-row {
+    padding-right: 10px;
+    padding-left: 10px;
 
-  .brand-text {
-    display: none;
+    gap: 8px 5px;
   }
 
   .navbar-left {
-    gap: 4px;
-  }
-
-  .search-container {
-    height: 36px;
-  }
-
-  .search-leading-icon {
-    display: none;
-  }
-
-  .search-bar input {
-    font-size: 9px;
-  }
-
-  .category-dropdown-trigger {
-    padding: 0 8px !important;
-
-    font-size: 10px !important;
-  }
-}
-
-
-/* =========================================================
-   480px
-========================================================= */
-
-@media (max-width: 480px) {
-
-  .navbar-container {
-    min-height: 56px;
-
-    padding: 5px 7px;
-
-    gap: 5px;
+    gap: 6px;
   }
 
   .menu-toggle {
-    width: 27px;
-    height: 27px;
-
-    flex-basis: 27px;
-  }
-
-  .menu-toggle span {
-    width: 16px;
-  }
-
-  .logo-icon-wrapper {
-    width: 35px;
-    height: 35px;
-
-    min-width: 35px;
-    min-height: 35px;
-
-    max-width: 35px;
-    max-height: 35px;
-
-    flex-basis: 35px;
-  }
-
-  .search-container {
-    height: 35px;
-  }
-
-  .search-divider {
-    height: 18px;
-  }
-
-  .search-bar input {
-    font-size: 8.5px;
-
-    padding-left: 5px;
-    padding-right: 3px;
-  }
-
-  .search-btn {
-    width: 34px;
-
-    flex-basis: 34px;
-  }
-
-  .search-btn svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .action-btn,
-  .cart-circle-btn,
-  .notification-wrapper,
-  .notification-wrapper button {
-    width: 33px;
-    height: 33px;
-
-    min-width: 33px;
-    min-height: 33px;
-
-    flex-basis: 33px;
-  }
-
-  .profile-avatar {
-    width: 33px;
-    height: 33px;
-
-    min-width: 33px;
-    min-height: 33px;
-
-    max-width: 33px;
-    max-height: 33px;
-
-    flex-basis: 33px;
-  }
-
-  .profile-avatar svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .navbar-actions {
-    gap: 3px;
-  }
-
-  .cart-badge-pulse {
-    top: -3px;
-    right: -3px;
-
-    min-width: 15px;
-    height: 15px;
-
-    padding: 0 3px;
-
-    font-size: 7px;
-  }
-}
-
-
-/* =========================================================
-   360px
-========================================================= */
-
-@media (max-width: 360px) {
-
-  .navbar-container {
-    padding-left: 5px;
-    padding-right: 5px;
-
-    gap: 3px;
-  }
-
-  .navbar-left {
-    gap: 2px;
-  }
-
-  .menu-toggle {
-    width: 25px;
-    height: 25px;
-
-    flex-basis: 25px;
-  }
-
-  .menu-toggle span {
-    width: 15px;
-  }
-
-  .logo-icon-wrapper {
-    width: 32px;
-    height: 32px;
-
-    min-width: 32px;
-    min-height: 32px;
-
-    max-width: 32px;
-    max-height: 32px;
-
-    flex-basis: 32px;
-  }
-
-  .search-container {
-    height: 33px;
-  }
-
-  .category-dropdown-trigger {
-    padding-left: 6px !important;
-    padding-right: 6px !important;
-
-    gap: 4px !important;
-
-    font-size: 9px !important;
-  }
-
-  .category-dropdown-trigger svg {
-    width: 11px !important;
-    height: 11px !important;
-  }
-
-  .search-bar input {
-    font-size: 8px;
-  }
-
-  .search-btn {
-    width: 31px;
-
-    flex-basis: 31px;
-  }
-
-  .action-btn,
-  .cart-circle-btn,
-  .notification-wrapper,
-  .notification-wrapper button {
-    width: 31px;
+    width: 30px;
     height: 31px;
-
-    min-width: 31px;
-    min-height: 31px;
-
-    flex-basis: 31px;
   }
 
-  .profile-avatar {
-    width: 31px;
-    height: 31px;
+  .navbar-navigation-row {
+    margin-right: -10px;
+    margin-left: -10px;
 
-    min-width: 31px;
-    min-height: 31px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
 
-    max-width: 31px;
-    max-height: 31px;
-
-    flex-basis: 31px;
+  .navbar-primary-navigation {
+    gap: 15px;
   }
 }
 
-
 /* =========================================================
-   ACCESSIBILITY
+   STICKY HEADER SAFETY
 ========================================================= */
 
-/* Keep keyboard focus visible for normal navbar controls */
-.navbar-container button:focus-visible,
-.navbar-container a:focus-visible {
-
-  outline: 2px solid var(--light-green);
-
-  outline-offset: 2px;
+.navbar-container {
+  position: sticky;
+  top: 0;
+  z-index: 1500;
 }
 
+/* Never hide the main navbar on scroll */
+
+.navbar-container .navbar-main-row {
+  visibility: visible;
+  opacity: 1;
+  max-height: none;
+  pointer-events: auto;
+}
 
 /* =========================================================
-   SEARCH ACCESSIBILITY
-   Completely remove focus rectangle from search
+   REDUCED MOTION
 ========================================================= */
 
-.navbar-container .search-container,
-.navbar-container .search-container:focus,
-.navbar-container .search-container:focus-within,
-.navbar-container .search-bar,
-.navbar-container .search-bar input,
-.navbar-container .search-bar input:focus,
-.navbar-container .search-bar input:focus-visible {
-
-  outline: none !important;
-
-  box-shadow: none !important;
-}
-
-
-/* Search keeps normal border even when active */
-.navbar-container .search-container:focus-within {
-
-  border-color: var(--border-color) !important;
-
-  background: var(--white) !important;
-}
-
-
-/* Search input remains transparent */
-.navbar-container .search-bar input:focus,
-.navbar-container .search-bar input:focus-visible {
-
-  border: 0 !important;
-
-  outline: none !important;
-
-  box-shadow: none !important;
-
-  background: transparent !important;
+@media (prefers-reduced-motion: reduce) {
+  .navbar-container *,
+  .navbar-container *::before,
+  .navbar-container *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

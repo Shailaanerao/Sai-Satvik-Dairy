@@ -1,0 +1,509 @@
+
+/* =========================================================
+   SAI SATVIK DAIRY
+   UNIFIED PREMIUM E-COMMERCE NAVBAR ACTIONS
+========================================================= */
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  font-family: var(--ss-font, "Inter"), Arial, sans-serif;
+}
+
+/* =========================================================
+   SHARED ACCOUNT + CART DESIGN
+========================================================= */
+
+.navbar-profile,
+.navbar-cart {
+  position: relative;
+
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  height: 43px;
+  min-height: 43px;
+  padding: 0 14px;
+
+  color: #29452e;
+  background: #f8faf6;
+
+  border: 1px solid #e4eadf;
+  border-radius: 50px;
+
+  font-family: var(--ss-font, "Inter"), Arial, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow: 0 1px 3px rgba(35, 72, 42, 0.025);
+
+  transition:
+    color 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* CONSISTENT WIDTHS */
+
+.navbar-profile {
+  min-width: 117px;
+}
+
+.navbar-cart {
+  min-width: 83px;
+}
+
+/* IDENTICAL HOVER STYLE */
+
+.navbar-profile:hover,
+.navbar-cart:hover {
+  color: #23482a;
+  background: #edf3e9;
+  border-color: #cbd9c4;
+
+  box-shadow: 0 3px 9px rgba(35, 72, 42, 0.06);
+}
+
+.navbar-profile:active,
+.navbar-cart:active {
+  transform: scale(0.97);
+}
+
+/* =========================================================
+   ICONS
+========================================================= */
+
+.navbar-profile-icon,
+.navbar-cart .navbar-action-icon {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+
+  color: #315b35;
+  background: #edf3e9;
+  border-radius: 50%;
+
+  overflow: visible;
+
+  transition:
+    color 0.25s ease,
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.navbar-profile-icon svg,
+.navbar-cart .navbar-action-icon svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+
+  transition: transform 0.25s ease;
+}
+
+.navbar-profile:hover .navbar-profile-icon,
+.navbar-cart:hover .navbar-action-icon {
+  color: #ffffff;
+  background: #315b35;
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   LABELS
+========================================================= */
+
+.navbar-profile-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+}
+
+.navbar-profile-text strong,
+.navbar-cart .navbar-action-label {
+  color: inherit;
+
+  font-family: var(--ss-font, "Inter"), Arial, sans-serif;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.05px;
+
+  white-space: nowrap;
+}
+
+.navbar-profile-text small {
+  display: none;
+}
+
+.navbar-profile-loading {
+  color: #858e85;
+  font-family: var(--ss-font, "Inter"), Arial, sans-serif;
+  font-size: 11px;
+}
+
+/* =========================================================
+   CART QUANTITY BADGE
+========================================================= */
+
+.navbar-cart .navbar-action-icon {
+  overflow: visible;
+}
+
+.navbar-cart-count {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  z-index: 3;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+
+  box-sizing: border-box;
+
+  color: #ffffff;
+  background: #a9894d;
+
+  border: 2px solid #f8faf6;
+  border-radius: 50px;
+
+  font-family: var(--ss-font, "Inter"), Arial, sans-serif;
+  font-size: 8.5px;
+  font-weight: 750;
+  line-height: 1;
+
+  box-shadow: 0 1px 4px rgba(25, 56, 31, 0.12);
+
+  animation: cartBadgePop 0.32s ease-out;
+  transform-origin: center;
+}
+
+@keyframes cartBadgePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* =========================================================
+   ACCOUNT DROPDOWN
+========================================================= */
+
+.navbar-account-dropdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-account-menu {
+  position: absolute;
+  top: calc(100% + 11px);
+  right: 0;
+  z-index: 1600;
+
+  width: 255px;
+  max-height: min(75vh, 520px);
+  padding: 10px;
+
+  overflow-y: auto;
+  box-sizing: border-box;
+
+  background: #fffefa;
+  border: 1px solid #e6ebdf;
+  border-radius: 14px;
+
+  box-shadow:
+    0 16px 38px rgba(25, 56, 31, 0.12),
+    0 3px 10px rgba(25, 56, 31, 0.035);
+
+  font-family: var(--ss-font, "Inter"), Arial, sans-serif;
+
+  animation: accountMenuOpen 0.22s ease-out;
+  transform-origin: top right;
+}
+
+@keyframes accountMenuOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.account-menu-heading {
+  padding: 13px 12px;
+
+  color: #23482a;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.1px;
+
+  border-bottom: 1px solid #edf0e9;
+  margin-bottom: 5px;
+}
+
+.account-menu-link {
+  display: block;
+  padding: 10px 12px;
+
+  color: #465248;
+  border-radius: 8px;
+
+  text-decoration: none;
+  font-family: var(--ss-font, "Inter"), Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    padding-left 0.2s ease;
+}
+
+.account-menu-link:hover,
+.account-menu-link.active {
+  padding-left: 16px;
+  color: #23482a;
+  background: #eff4eb;
+}
+
+.account-menu-divider {
+  height: 1px;
+  margin: 6px 2px;
+  background: #e9ede6;
+}
+
+/* =========================================================
+   NOTIFICATIONS
+========================================================= */
+
+.account-menu-notifications {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+
+  color: #354638;
+  font-family: var(--ss-font, "Inter"), Arial, sans-serif;
+  border-radius: 8px;
+}
+
+.account-menu-notifications .notif-dropdown-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.account-menu-notifications .notif-trigger-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 26px;
+  height: 26px;
+  padding: 0;
+
+  color: #435346;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.account-menu-notifications .notif-trigger-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.account-menu-notifications .notif-trigger-btn:hover {
+  color: #23482a;
+  background: #edf3e9;
+}
+
+.account-notification-label {
+  color: #435346;
+  font-family: var(--ss-font, "Inter"), Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.account-menu-notifications .notif-popover {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 10px);
+  z-index: 1700;
+}
+
+/* =========================================================
+   LAPTOP
+========================================================= */
+
+@media (max-width: 1200px) {
+  .navbar-actions {
+    gap: 7px;
+  }
+
+  .navbar-profile {
+    min-width: 108px;
+    padding: 0 11px;
+  }
+
+  .navbar-cart {
+    min-width: 78px;
+    padding: 0 11px;
+  }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+  .navbar-actions {
+    gap: 6px;
+  }
+
+  .navbar-profile,
+  .navbar-cart {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 9px;
+    gap: 7px;
+  }
+
+  .navbar-profile {
+    min-width: 99px;
+  }
+
+  .navbar-cart {
+    min-width: 72px;
+  }
+
+  .navbar-profile-text strong,
+  .navbar-cart .navbar-action-label {
+    font-size: 9.5px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 680px) {
+  .navbar-actions {
+    grid-area: actions;
+    gap: 7px;
+  }
+
+  .navbar-profile,
+  .navbar-cart {
+    min-width: 38px;
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+
+  .navbar-profile-text,
+  .navbar-cart .navbar-action-label {
+    display: none;
+  }
+
+  .navbar-profile-icon,
+  .navbar-cart .navbar-action-icon {
+    flex-basis: 25px;
+    width: 25px;
+    height: 25px;
+  }
+
+  .navbar-profile-icon svg,
+  .navbar-cart .navbar-action-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .navbar-cart-count {
+    top: -6px;
+    right: -7px;
+  }
+
+  .navbar-account-menu {
+    right: -5px;
+    width: 235px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 400px) {
+  .navbar-profile,
+  .navbar-cart {
+    min-width: 35px;
+    width: 35px;
+    height: 35px;
+    min-height: 35px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.navbar-actions button:focus-visible,
+.navbar-actions a:focus-visible {
+  outline: 2px solid #ad9258;
+  outline-offset: 3px;
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-actions *,
+  .navbar-actions *::before,
+  .navbar-actions *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

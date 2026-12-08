@@ -40,3 +40,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Temporary backups and project audit files
+/old-admin-backup/
+/admin-portal-clean.zip
+/admin-portal-final.zip
+/file-tree.txt
+/navbar-css-audit.txt
+/project-tree.txt

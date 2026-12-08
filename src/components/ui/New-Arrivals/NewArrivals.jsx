@@ -1,10 +1,11 @@
+
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import NewArrivalsHeader from "./NewArrivalsHeader";
 import NewArrivalsGrid from "./NewArrivalsGrid";
-import { products } from "@/app/data/productsData";
+import useProducts from "@/hooks/useProducts";
 
 import "./NewArrivals.css";
 
@@ -12,54 +13,61 @@ export default function NewArrivals({
   customProducts,
   customTitle,
 }) {
-  const productList = customProducts || products.filter(
-    (product) => product.newArrival
-  );
+  const { fetchProducts } = useProducts();
 
-  const filterTabs = useMemo(
-    () => [
-      "All",
-      ...new Set(productList.map((product) => product.category)),
-    ],
-    [productList]
-  );
+  const [databaseProducts, setDatabaseProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const [activeTab, setActiveTab] = useState("All");
+  useEffect(() => {
+    let isMounted = true;
 
-  const filteredProducts =
-    activeTab === "All"
-      ? productList
-      : productList.filter(
-          (product) => product.category === activeTab
-        );
+    const loadNewArrivals = async () => {
+      try {
+        const productList = await fetchProducts();
+
+        if (isMounted) {
+          const newArrivals = productList.filter(
+            (product) => product.is_new_arrival === true
+          );
+
+          setDatabaseProducts(newArrivals);
+        }
+      } catch (error) {
+        console.error("Failed to load new arrivals:", error);
+
+        if (isMounted) {
+          setDatabaseProducts([]);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadNewArrivals();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [fetchProducts]);
+
+  const productList = Array.isArray(customProducts)
+    ? customProducts
+    : databaseProducts;
 
   return (
     <section className="new-arrivals-section">
       <div className="new-arrivals-container">
         <NewArrivalsHeader
           title={customTitle || "New Arrivals"}
-          highlightText="Latest Products"
           badgeText="NEW LAUNCHES"
+          viewAllLink="/products?section=new-arrivals"
         />
 
-        <div className="new-arrivals-filter-bar">
-          {filterTabs.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              className={
-                activeTab === tab
-                  ? "arrivals-pill active"
-                  : "arrivals-pill"
-              }
-              onClick={() => setActiveTab(tab)}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        <NewArrivalsGrid products={filteredProducts} />
+        {!isLoading || customProducts ? (
+          <NewArrivalsGrid products={productList} />
+        ) : null}
       </div>
     </section>
   );

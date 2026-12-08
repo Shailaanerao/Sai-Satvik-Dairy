@@ -10,12 +10,21 @@ import categoryRoutes from "./routes/categories.js";
 import productRoutes from "./routes/products.js";
 import orderRoutes from "./routes/orders.js";
 import supabase from "./config/supabase.js";
+import adminAnalyticsRoutes from "./routes/adminAnalytics.js";
 
 import adminRoutes from "./routes/admin.js";
+import footerRoutes from "./routes/footer.js";
 import adminProductRoutes from "./routes/adminProducts.js";
 import adminCategoryRoutes from "./routes/adminCategories.js";
 import adminOrderRoutes from "./routes/adminOrders.js";
 import addressRoutes from "./routes/addresses.js";
+import adminCustomerRoutes from "./routes/adminCustomers.js";
+import carouselRoutes from "./routes/carousels.js";
+import reviewRoutes from "./routes/reviews.js";
+
+import couponRoutes from "./routes/coupons.js";
+import adminCouponRoutes from "./routes/adminCoupons.js";
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -29,11 +38,16 @@ const PORT = process.env.PORT || 5000;
 //   })
 // );
 
+
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  process.env.ADMIN_FRONTEND_URL,
   "https://sai-satvik-dairy-pwai.vercel.app",
   "http://localhost:3000",
+  "http://localhost:3001",
 ].filter(Boolean);
+
+
 
 app.use(
   cors({
@@ -65,9 +79,22 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+app.use(
+  "/api/admin/customers",
+  adminCustomerRoutes
+);
+
 /* =========================
    CUSTOMER ROUTES
 ========================= */
+
+
+app.use("/api/coupons", couponRoutes);
+
+app.use(
+  "/api/reviews",
+  reviewRoutes
+);
 
 app.use("/api/auth", authRoutes);
 
@@ -101,6 +128,13 @@ app.use(
 /* =========================
    ADMIN ROUTES
 ========================= */
+app.use("/api/carousels", carouselRoutes);
+
+app.use("/api/footer", footerRoutes);
+
+app.use("/api/admin/coupons", adminCouponRoutes);
+
+app.use("/api/admin/analytics", adminAnalyticsRoutes);
 
 app.use(
   "/api/admin",

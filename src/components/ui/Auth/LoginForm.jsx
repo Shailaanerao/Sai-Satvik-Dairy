@@ -95,8 +95,11 @@ export default function LoginForm() {
       }
 
       if (profile?.role === "admin") {
-        router.replace("/admin");
-        return;
+        await supabase.auth.signOut();
+
+        throw new Error(
+          "This is an administrator account. Please use the Admin Portal login."
+        );
       }
 
       router.replace("/home");
@@ -105,7 +108,7 @@ export default function LoginForm() {
 
       setError(
         error?.message ||
-          "Login failed. Please check your email and password."
+        "Login failed. Please check your email and password."
       );
     } finally {
       setLoading(false);

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -16,17 +17,12 @@ export default function CODPage() {
     clearCart,
   } = useCart();
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(false);
-
-  const [
-    error,
-    setError,
-  ] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const placeOrder = async () => {
+    if (loading) return;
+
     if (!cartItems.length) {
       router.push("/cart");
       return;
@@ -36,87 +32,68 @@ export default function CODPage() {
       setLoading(true);
       setError("");
 
-      const savedAddress =
-        sessionStorage.getItem(
-          "checkoutAddress"
-        );
+      // Get saved delivery address.
+      const savedAddress = sessionStorage.getItem(
+        "checkoutAddress"
+      );
 
-      const savedSlot =
-        sessionStorage.getItem(
-          "checkoutDeliverySlot"
-        );
+      const savedSlot = sessionStorage.getItem(
+        "checkoutDeliverySlot"
+      );
 
-      const address =
-        savedAddress
-          ? JSON.parse(savedAddress)
-          : null;
+      const address = savedAddress
+        ? JSON.parse(savedAddress)
+        : null;
 
-      const deliverySlot =
-        savedSlot
-          ? JSON.parse(savedSlot)
-          : null;
+      const deliverySlot = savedSlot
+        ? JSON.parse(savedSlot)
+        : null;
 
+      // Validate delivery information.
       if (!address?.id) {
         throw new Error(
           "Please select a delivery address."
         );
       }
 
-      if (
-        !deliverySlot?.date ||
-        !deliverySlot?.time
-      ) {
+      if (!deliverySlot?.date || !deliverySlot?.time) {
         throw new Error(
           "Please select a delivery slot."
         );
       }
 
-      const order =
-        await createOrder({
-          cartItems,
-          address,
-          deliverySlot,
-          paymentMethod: "cod",
-          couponCode:
-            appliedCoupon?.code ||
-            null,
-        });
+      // Create order using the secure backend.
+      // Variant IDs and quantities are passed through createOrder.
+      // Product prices are calculated by the database.
+      const order = await createOrder({
+        cartItems,
+        address,
+        deliverySlot,
+        paymentMethod: "cod",
+        couponCode: appliedCoupon?.code || null,
+      });
 
-      /*
-       * Store only the returned server order.
-       */
+      if (!order?.id) {
+        throw new Error(
+          "Order was created, but its confirmation ID is missing."
+        );
+      }
 
+      // Save the server-created order.
       sessionStorage.setItem(
         "checkoutOrder",
         JSON.stringify(order)
       );
 
-      /*
-       * Clear cart after successful order.
-       */
-
+      // Clear cart only after successful order creation.
       clearCart();
 
-      /*
-       * Clear temporary checkout data.
-       */
+      // Clear temporary checkout information.
+      sessionStorage.removeItem("checkoutAddress");
+      sessionStorage.removeItem("checkoutAddressId");
+      sessionStorage.removeItem("checkoutDeliverySlot");
 
-      sessionStorage.removeItem(
-        "checkoutAddress"
-      );
-
-      sessionStorage.removeItem(
-        "checkoutAddressId"
-      );
-
-      sessionStorage.removeItem(
-        "checkoutDeliverySlot"
-      );
-
-      /*
-       * Open real order confirmation.
-       */
-
+      // Navigate to order confirmation.
       router.push(
         `/order-confirmation?id=${order.id}`
       );
@@ -128,12 +105,19 @@ export default function CODPage() {
 
       setError(
         orderError?.message ||
-          "Failed to place order."
+          "Unable to place your order. Please try again."
       );
     } finally {
       setLoading(false);
     }
   };
+
+  const formattedAmount = Number(
+    totalAmount || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
   return (
     <main className="payment-page">
@@ -142,40 +126,30 @@ export default function CODPage() {
           💵
         </div>
 
-        <h2>
-          Cash on Delivery
-        </h2>
+        <h2>Cash on Delivery</h2>
 
         <p>
-          Pay in cash when your
-          Sai Satvik Dairy order
-          arrives at your doorstep.
+          Pay in cash when your Sai Satvik Dairy
+          order arrives at your doorstep.
         </p>
 
         <div className="cod-info">
-          <strong>
-            Amount Payable
-          </strong>
+          <strong>Amount Payable</strong>
 
-          <span>
-            ₹{totalAmount}
-          </span>
+          <span>₹{formattedAmount}</span>
         </div>
 
         {appliedCoupon?.code && (
           <div className="cod-info">
-            <strong>
-              Coupon
-            </strong>
+            <strong>Applied Coupon</strong>
 
-            <span>
-              {appliedCoupon.code}
-            </span>
+            <span>{appliedCoupon.code}</span>
           </div>
         )}
 
         {error && (
           <p
+            role="alert"
             style={{
               marginTop: "12px",
               color: "#b00020",
@@ -188,12 +162,15 @@ export default function CODPage() {
         <button
           type="button"
           onClick={placeOrder}
-          disabled={loading}
+          disabled={loading || cartItems.length === 0}
         >
-          {loading
-            ? "Placing Order..."
-            : "Place Order"}
+          {loading ? "Placing Order..." : "Place Order"}
         </button>
+
+        <p className="cod-security-note">
+          🔒 Your order will be confirmed securely.
+          Payment will be collected upon delivery.
+        </p>
       </div>
     </main>
   );

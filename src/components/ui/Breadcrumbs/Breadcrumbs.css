@@ -1,0 +1,180 @@
+
+/* =========================================================
+   SAI SATVIK DAIRY — PREMIUM BREADCRUMB
+   Ivory | Forest Green | Muted Gold
+========================================================= */
+
+.global-breadcrumb {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 30px;
+
+  background: linear-gradient(
+    90deg,
+    #fbfaf6 0%,
+    #f8f8f1 55%,
+    #fbfaf6 100%
+  );
+
+  border-bottom: 1px solid rgba(35, 72, 42, 0.075);
+
+  font-family: var(--font-primary, inherit);
+  font-size: 11px;
+  letter-spacing: 0.15px;
+}
+
+/* Individual breadcrumb items */
+
+.breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  min-width: 0;
+}
+
+/* Previous pages */
+
+.global-breadcrumb a {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+
+  color: #788477;
+
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+
+  text-decoration: none;
+
+  transition:
+    color 0.22s ease,
+    transform 0.22s ease;
+}
+
+.global-breadcrumb a:hover {
+  color: #23482a;
+  transform: translateY(-1px);
+}
+
+/* Elegant separator */
+
+.breadcrumb-separator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #c3a66c;
+
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+
+  user-select: none;
+}
+
+/* Current page */
+
+.breadcrumb-current {
+  display: inline-flex;
+  align-items: center;
+
+  color: #23482a;
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Keyboard accessibility */
+
+.global-breadcrumb a:focus-visible {
+  outline: 2px solid #719d45;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* Keep product-detail breadcrumb typography consistent */
+
+.global-breadcrumb,
+.global-breadcrumb *,
+.product-breadcrumb,
+.product-breadcrumb * {
+  font-family: var(--font-primary, Arial, Helvetica, sans-serif);
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.global-breadcrumb a,
+.product-breadcrumb a {
+  font-weight: 500;
+}
+
+.global-breadcrumb .breadcrumb-current,
+.product-breadcrumb strong {
+  font-weight: 700;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .global-breadcrumb {
+    padding: 8px 20px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .global-breadcrumb {
+    min-height: 35px;
+    padding: 7px 14px;
+    row-gap: 5px;
+  }
+
+  .breadcrumb-item {
+    gap: 7px;
+  }
+
+  .global-breadcrumb a,
+  .breadcrumb-current {
+    font-size: 10px;
+  }
+
+  .breadcrumb-separator {
+    font-size: 15px;
+  }
+}
+
+/* Very small screens */
+
+@media (max-width: 360px) {
+  .global-breadcrumb {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .breadcrumb-item {
+    gap: 5px;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .global-breadcrumb a {
+    transition: none;
+  }
+}

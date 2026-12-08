@@ -1,234 +1,353 @@
-/* =====================================
-   FEATURED PRODUCTS SECTION
-===================================== */
+
+/* =========================================================
+   SAI SATVIK DAIRY — FEATURED PRODUCTS
+   Premium slim horizontal product carousel
+   Same card dimensions as New Arrivals
+========================================================= */
+
+/* SECTION */
 
 .featured-section {
   width: 100%;
-  padding: 5rem 1.5rem;
-  background-color: #f8f6f0;
+  margin: 0;
+  padding: 5px 24px 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 8% 12%,
+      rgba(204, 226, 188, 0.18),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 92% 90%,
+      rgba(222, 234, 209, 0.20),
+      transparent 38%
+    ),
+    linear-gradient(
+      135deg,
+      #ffffff 0%,
+      #fbfcf8 55%,
+      #f7faf3 100%
+    );
 }
 
 .featured-container {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
+  overflow: visible;
 }
 
-/* =====================================
-   HEADING
-===================================== */
+/* HEADING */
 
 .featured-heading {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 2rem;
-  margin-bottom: 2.5rem;
+  gap: 14px;
+  margin-bottom: 7px;
 }
 
 .featured-heading-left {
-  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.featured-label {
-  display: block;
-  color: #558739;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  margin-bottom: 0.6rem;
+.featured-label,
+.featured-badge {
+  display: none !important;
 }
 
 .featured-title {
   margin: 0;
   color: #23482a;
-  font-family: serif;
-  font-size: 2.7rem;
-  line-height: 1.15;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(23px, 2.1vw, 28px);
   font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
 }
 
 .featured-title span {
-  color: #558739;
+  color: #65964a;
 }
 
 .featured-description {
-  max-width: 420px;
+  max-width: 390px;
   margin: 0;
-  color: #707070;
-  font-size: 0.9rem;
-  line-height: 1.7;
+  color: #737d70;
+  font-family: var(--font-primary), sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
-/* =====================================
-   PRODUCT GRID
-===================================== */
+/* VIEW ALL */
 
-.featured-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 1rem;
-}
-
-/* =====================================
-   VIEW ALL BUTTON
-===================================== */
-
-.featured-footer {
-  display: flex;
-  justify-content: center;
-  margin-top: 2.5rem;
-}
-
-.view-products-btn {
+.featured-view-btn,
+.featured-view-all {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.8rem 1.5rem;
-
-  border: 1.5px solid #23482a;
-  border-radius: 7px;
-
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid #d5e2ce;
+  border-radius: 30px;
+  background: #ffffff;
   color: #23482a;
-  background-color: transparent;
-
-  text-decoration: none;
-  font-size: 0.85rem;
+  font-family: var(--font-primary), sans-serif;
+  font-size: 11px;
   font-weight: 700;
-
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+  text-decoration: none;
+  transition: all 0.25s ease;
 }
 
-.view-products-btn:hover {
-  background-color: #23482a;
+.featured-view-btn svg,
+.featured-view-all svg {
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.featured-view-btn:hover,
+.featured-view-all:hover {
+  background: #23482a;
+  border-color: #23482a;
   color: #ffffff;
   transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(35, 72, 42, 0.13);
 }
 
-/* =====================================
-   LARGE TABLET
-===================================== */
-
-@media (max-width: 1100px) {
-  .featured-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.featured-view-btn:hover svg,
+.featured-view-all:hover svg {
+  transform: translateX(3px);
 }
 
-/* =====================================
+/* =========================================================
+   HORIZONTAL PRODUCT ROW
+========================================================= */
+
+.featured-grid {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-template-columns: none !important;
+ grid-auto-columns: 200px !important;
+
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 2px 8px;
+  box-sizing: border-box;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.featured-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.featured-grid > * {
+  width: 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* CARD DIMENSIONS — MATCH NEW ARRIVALS */
+
+.featured-section .featured-grid > .products-card {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 0.88 / 1 !important;
+  box-sizing: border-box;
+}
+
+/* IMAGE */
+
+.featured-section .products-card-image {
+  border-radius: inherit;
+}
+
+.featured-section .products-card-image img {
+  object-fit: contain;
+}
+
+/* EMPTY STATE */
+
+.featured-grid .products-empty {
+  grid-column: 1 / -1;
+}
+
+/* OLD FOOTER */
+
+.featured-footer {
+  display: none;
+}
+
+/* =========================================================
    TABLET
-===================================== */
+========================================================= */
 
-@media (max-width: 900px) {
+@media (min-width: 641px) and (max-width: 1024px) {
   .featured-section {
-    padding: 4rem 1.5rem;
-  }
-
-  .featured-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .featured-description {
-    max-width: 600px;
+    padding: 9px 20px 11px;
   }
 
   .featured-title {
-    font-size: 2.35rem;
+    font-size: 25px;
   }
 
   .featured-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-auto-columns: 170px !important;
+    gap: 12px;
   }
 }
 
-/* =====================================
+/* =========================================================
    MOBILE
-===================================== */
+========================================================= */
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .featured-section {
-    padding: 3.5rem 1rem;
+    padding: 11px 13px 12px;
   }
 
   .featured-heading {
-    margin-bottom: 2rem;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .featured-title {
-    font-size: 2rem;
+    font-size: 22px;
   }
 
   .featured-description {
-    font-size: 0.85rem;
-  }
-
-  /* Horizontal product scrolling */
-  .featured-grid {
-    display: flex;
-    gap: 1rem;
-
-    overflow-x: auto;
-    overflow-y: hidden;
-
-    padding: 0 0 0.75rem;
-
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-
-    -webkit-overflow-scrolling: touch;
-
-    scrollbar-width: none;
-  }
-
-  .featured-grid::-webkit-scrollbar {
     display: none;
   }
 
-  /* Product card width on mobile */
-  .featured-grid > * {
-    flex: 0 0 78vw;
-    max-width: 320px;
-
-    scroll-snap-align: start;
+  .featured-view-btn,
+  .featured-view-all {
+    padding: 6px 9px;
+    font-size: 10px;
   }
 
-  /* Keep footer below horizontal list */
-  .featured-footer {
-    margin-top: 1.75rem;
-  }
-
-  .view-products-btn {
-    width: 100%;
-    max-width: 260px;
-    padding: 0.85rem 1.25rem;
-  }
-}
-
-/* =====================================
-   SMALL MOBILE
-===================================== */
-
-@media (max-width: 400px) {
-  .featured-title {
-    font-size: 1.8rem;
+  .featured-view-btn svg,
+  .featured-view-all svg {
+    width: 12px;
+    height: 12px;
   }
 
   .featured-grid {
-    gap: 0.85rem;
+    grid-auto-columns: 160px !important;
+    gap: 10px;
+    padding: 3px 1px 8px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .featured-section {
+    padding-left: 10px;
+    padding-right: 10px;
   }
 
-  .featured-grid > * {
-    flex: 0 0 82vw;
-    max-width: none;
+  .featured-title {
+    font-size: 20px;
   }
 
-  .featured-description {
-    font-size: 0.82rem;
+  .featured-grid {
+    grid-auto-columns: 155px !important;
+    gap: 8px;
+  }
+
+  .featured-view-btn,
+  .featured-view-all {
+    padding: 6px 8px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+.featured-view-btn:focus-visible,
+.featured-view-all:focus-visible {
+  outline: 2px solid #c6a66b;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-view-btn,
+  .featured-view-all,
+  .featured-grid {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
+
+
+/* =========================================================
+   SMALL SECTION LABELS — RESTORED
+========================================================= */
+
+/* New Arrivals */
+.new-arrivals-heading-left::before {
+  content: "FRESHLY ADDED";
+  display: block;
+  margin-bottom: 3px;
+  color: #8a9b79;
+  font-family: var(--font-primary), sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  line-height: 1.3;
+}
+
+/* Best Sellers */
+.best-sellers-heading-left::before {
+  content: "CUSTOMER FAVORITES";
+  display: block;
+  margin-bottom: 3px;
+  color: #8a9b79;
+  font-family: var(--font-primary), sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  line-height: 1.3;
+}
+
+/* Featured Products */
+.featured-heading-left::before {
+  content: "HANDPICKED FOR YOU";
+  display: block;
+  margin-bottom: 3px;
+  color: #8a9b79;
+  font-family: var(--font-primary), sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  line-height: 1.3;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .new-arrivals-heading-left::before,
+  .best-sellers-heading-left::before,
+  .featured-heading-left::before {
+    font-size: 8px;
+    letter-spacing: 1.4px;
+    margin-bottom: 2px;
   }
 }

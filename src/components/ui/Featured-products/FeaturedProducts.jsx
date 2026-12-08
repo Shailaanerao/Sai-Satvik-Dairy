@@ -1,51 +1,77 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import ProductGrid from "../Products-card/ProductGrid";
-import { products } from "@/app/data/productsData";
+import useProducts from "@/hooks/useProducts";
 
 import "./FeaturedProducts.css";
 
 export default function FeaturedProducts() {
-  const featuredProducts = products.filter(
-    (product) => product.featured
-  );
+  const { fetchProducts } = useProducts();
+
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadFeaturedProducts = async () => {
+      try {
+        const productList = await fetchProducts();
+
+        if (isMounted) {
+          const filteredProducts = productList.filter(
+            (product) => product.featured === true
+          );
+
+          setFeaturedProducts(filteredProducts);
+        }
+      } catch (error) {
+        console.error("Failed to load featured products:", error);
+
+        if (isMounted) {
+          setFeaturedProducts([]);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadFeaturedProducts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [fetchProducts]);
 
   return (
     <section className="featured-section">
       <div className="featured-container">
         <div className="featured-heading">
           <div className="featured-heading-left">
-            <span className="featured-label">FROM OUR FARM</span>
-
             <h2 className="featured-title">
               Featured <span>Products</span>
             </h2>
           </div>
 
-          <p className="featured-description">
-            Discover our selection of fresh, pure and wholesome dairy
-            products made with care for your family.
-          </p>
-        </div>
-
-        <ProductGrid
-          products={featuredProducts}
-          className="featured-grid"
-          emptyTitle="Featured products are coming soon"
-          emptyMessage="Please check back shortly."
-        />
-
-        <div className="featured-footer">
-          <Link href="/products" className="view-products-btn">
-            View All Products
+          <Link
+            href="/products?section=featured"
+            className="featured-view-btn"
+          >
+            View All
 
             <svg
-              width="18"
-              height="18"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -55,6 +81,15 @@ export default function FeaturedProducts() {
             </svg>
           </Link>
         </div>
+
+        {!isLoading && (
+          <ProductGrid
+            products={featuredProducts}
+            className="featured-grid"
+            emptyTitle="Featured products are coming soon"
+            emptyMessage="Please check back shortly."
+          />
+        )}
       </div>
     </section>
   );

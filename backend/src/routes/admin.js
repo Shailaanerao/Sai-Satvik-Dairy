@@ -4,6 +4,9 @@ import {
   requireAuth,
   requireAdmin,
 } from "../middleware/auth.js";
+import {
+  updateProductStatus,
+} from "../controllers/adminProductController.js";
 
 const router = express.Router();
 

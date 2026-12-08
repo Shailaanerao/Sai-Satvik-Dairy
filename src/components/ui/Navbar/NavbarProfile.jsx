@@ -1,113 +1,174 @@
+
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import useAuth from "@/hooks/useAuth";
+import NotificationDropdown from "../Notifications/NotificationDropdown";
+
+const accountLinks = [
+  { label: "Home", href: "/home" },
+  { label: "Products", href: "/products" },
+  { label: "Our Promise", href: "/home#our-promise" },
+  { label: "About Us", href: "/about" },
+  { label: "Subscription", href: "/subscription" },
+  { label: "Contact", href: "/contact" },
+];
 
 export default function NavbarProfile() {
   const { user, loading } = useAuth();
 
+  const [isOpen, setIsOpen] = useState(false);
+
+  const pathname = usePathname();
+
   if (loading) {
     return (
-      <Link
-        href="/login"
-        className="user-profile"
-        aria-label="Login or create an account"
+      <div className="navbar-profile-loading">
+        Loading...
+      </div>
+    );
+  }
+
+  const displayName =
+    user?.firstName ||
+    user?.first_name ||
+    "My Account";
+
+  const closeMenu = () => {
+    setIsOpen(false);
+  };
+
+  return (
+    <div className="navbar-account-dropdown">
+
+      {/* ACCOUNT BUTTON */}
+
+      <button
+        type="button"
+        className="navbar-profile"
+        onClick={() => setIsOpen((previous) => !previous)}
+        aria-label="My Account menu"
+        aria-expanded={isOpen}
+        aria-haspopup="true"
       >
-        <div className="profile-avatar">
+        <span className="navbar-profile-icon">
           <svg
-            width="18"
-            height="18"
+            width="21"
+            height="21"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="white"
+            stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
           >
-            <circle
-              cx="12"
-              cy="8"
-              r="4"
-            />
-
-            <path d="M4 21c0-4 3.5-7 8-7s8 3 8 7" />
+            <circle cx="12" cy="8" r="4" />
+            <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
           </svg>
-        </div>
+        </span>
 
-        <div className="profile-info">
-          <span className="user-greeting">
-            ...
-          </span>
-        </div>
-      </Link>
-    );
-  }
+        <span className="navbar-profile-text">
+          <strong>
+            {user ? "My Account" : "Login / Register"}
+          </strong>
+        </span>
+      </button>
 
-  return (
+      {/* ACCOUNT DROPDOWN */}
+
+      {isOpen && (
+        <div className="navbar-account-menu">
+
+          {/* GREETING */}
+
+          <div className="account-menu-heading">
+            {user ? `Hello, ${displayName}` : "Welcome"}
+          </div>
+
+          {/* MY PROFILE */}
+
+{user && (
+  <>
     <Link
-      href={user ? "/profile" : "/login"}
-      className="user-profile"
-      aria-label={
-        user
-          ? "Open My Account"
-          : "Login or create an account"
-      }
+      href="/profile"
+      className={`account-menu-link ${
+        pathname === "/profile" ? "active" : ""
+      }`}
+      onClick={closeMenu}
     >
-      <div className="profile-avatar">
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="white"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <circle
-            cx="12"
-            cy="8"
-            r="4"
-          />
-
-          <path d="M4 21c0-4 3.5-7 8-7s8 3 8 7" />
-        </svg>
-      </div>
-
-      <div className="profile-info">
-        {user ? (
-          <>
-            <span className="user-greeting">
-              Hello, {user.firstName}
-            </span>
-
-            <div className="user-account">
-              <span>My Account</span>
-
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </div>
-          </>
-        ) : (
-          <span className="user-greeting">
-            Login or Register
-          </span>
-        )}
-      </div>
+      My Profile
     </Link>
+
+    <Link
+      href="/orders"
+      className={`account-menu-link ${
+        pathname === "/orders" || pathname.startsWith("/orders/")
+          ? "active"
+          : ""
+      }`}
+      onClick={closeMenu}
+    >
+      Order History
+    </Link>
+
+    <div className="account-menu-divider" />
+  </>
+)}
+
+          {/* LOGIN */}
+
+          {!user && (
+            <Link
+              href="/login"
+              className="account-menu-link"
+              onClick={closeMenu}
+            >
+              Login / Register
+            </Link>
+          )}
+
+          {/* NOTIFICATIONS */}
+
+          <div className="account-menu-notifications">
+            <NotificationDropdown />
+
+            <span className="account-notification-label">
+              Notifications
+            </span>
+          </div>
+
+          <div className="account-menu-divider" />
+
+          {/* NAVIGATION LINKS */}
+
+          {accountLinks.map((link) => {
+            const isActive =
+              link.href === "/home#our-promise"
+                ? pathname === "/home"
+                : pathname === link.href ||
+                  (link.href !== "/home" &&
+                    pathname.startsWith(`${link.href}/`));
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`account-menu-link ${
+                  isActive ? "active" : ""
+                }`}
+                onClick={closeMenu}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+
+        </div>
+      )}
+    </div>
   );
 }

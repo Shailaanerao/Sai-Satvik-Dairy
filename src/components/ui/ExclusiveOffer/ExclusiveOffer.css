@@ -1,219 +1,619 @@
+
+/* =========================================================
+   SAI SATVIK DAIRY — EXCLUSIVE FARM OFFERS
+   Premium Ivory | Forest Green | Sage | Muted Gold
+========================================================= */
+
 .exclusive-section {
-  padding: 4.5rem 1.5rem;
-  max-width: 1280px;
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  max-width: 1320px;
   margin: 0 auto;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 48px 30px 54px;
+
+  font-family: var(--font-primary, Arial, sans-serif);
 }
 
-/* Header */
+/* Subtle ambient decoration */
+
+.exclusive-section::before {
+  content: "";
+  position: absolute;
+  top: 35px;
+  left: 50%;
+  z-index: -1;
+
+  width: 280px;
+  height: 180px;
+
+  border-radius: 50%;
+  background: rgba(191, 207, 174, 0.13);
+  filter: blur(65px);
+
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
 .exclusive-header {
+  max-width: 660px;
+  margin: 0 auto 30px;
   text-align: center;
-  max-width: 640px;
-  margin: 0 auto 3rem auto;
 }
 
 .exclusive-badge-pill {
-  display: inline-block;
-  background-color: #eaf4eb;
-  color: #23482a;
-  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  margin-bottom: 11px;
+  padding: 6px 13px;
+
+  border: 1px solid #dce7d7;
+  border-radius: 30px;
+
+  background: #f0f5ec;
+  color: #315b35;
+
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  padding: 0.35rem 0.9rem;
-  border-radius: 20px;
-  margin-bottom: 0.75rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.exclusive-badge-pill::before,
+.exclusive-badge-pill::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+  background: #b99a5c;
 }
 
 .exclusive-title {
-  font-size: 2.35rem;
+  margin: 0 0 9px;
+
+  color: #19381f;
+
+  font-family: var(--font-primary, Arial, sans-serif);
+  font-size: clamp(27px, 3vw, 36px);
   font-weight: 800;
-  color: #17321c;
+  letter-spacing: -1.1px;
   line-height: 1.2;
-  margin: 0 0 0.75rem 0;
-  font-family: serif;
 }
 
 .exclusive-subtitle {
-  font-size: 0.95rem;
-  color: #666666;
-  line-height: 1.55;
-  margin: 0;
+  max-width: 540px;
+  margin: 0 auto;
+
+  color: #707a6e;
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
 }
 
-/* Grid Layout */
+/* =========================================================
+   OFFERS GRID
+========================================================= */
+
 .exclusive-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
 }
 
-/* Card Structure */
+/* =========================================================
+   OFFER CARD
+========================================================= */
+
 .exclusive-card {
-  border-radius: 18px;
-  padding: 2rem;
+  --offer-accent: #315b35;
+  --offer-soft: #eff5ed;
+
+  position: relative;
+  isolation: isolate;
+
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  position: relative;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  min-width: 0;
+  min-height: 310px;
+  padding: 23px 22px 20px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(35, 72, 42, 0.12);
+  border-radius: 15px;
+
+  background: #fffefa;
+
+  box-shadow:
+    0 4px 15px rgba(28, 53, 32, 0.045),
+    0 1px 3px rgba(28, 53, 32, 0.025);
+
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Decorative corner glow */
+
+.exclusive-card::before {
+  content: "";
+  position: absolute;
+  top: -65px;
+  right: -65px;
+  z-index: -1;
+
+  width: 165px;
+  height: 165px;
+
+  border-radius: 50%;
+  background: var(--offer-soft);
+
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* Small gold accent */
+
+.exclusive-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+
+  width: 38px;
+  height: 3px;
+
+  border-radius: 0 0 5px 5px;
+  background: #c5a66c;
 }
 
 .exclusive-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 14px 28px rgba(35, 72, 42, 0.08);
+  transform: translateY(-4px);
+
+  border-color: rgba(35, 72, 42, 0.25);
+
+  box-shadow:
+    0 14px 30px rgba(28, 53, 32, 0.09),
+    0 3px 8px rgba(28, 53, 32, 0.04);
 }
 
-/* Card Themes */
+/* =========================================================
+   CARD THEMES
+========================================================= */
+
 .theme-fresh {
-  background: linear-gradient(145deg, #ffffff 0%, #f4faf5 100%);
-  border-color: #dbeade;
+  --offer-accent: #315b35;
+  --offer-soft: #edf4e9;
+
+  background: linear-gradient(
+    145deg,
+    #fffefa 0%,
+    #f6faf2 100%
+  );
+
+  border-color: #dce8d8;
 }
 
 .theme-warm {
-  background: linear-gradient(145deg, #ffffff 0%, #fffaf0 100%);
-  border-color: #f7e6cd;
+  --offer-accent: #956d2f;
+  --offer-soft: #faf1df;
+
+  background: linear-gradient(
+    145deg,
+    #fffefa 0%,
+    #fcf8ee 100%
+  );
+
+  border-color: #eee2ca;
 }
 
 .theme-earth {
-  background: linear-gradient(145deg, #ffffff 0%, #f3f7f4 100%);
-  border-color: #dbe4dd;
+  --offer-accent: #315b50;
+  --offer-soft: #edf4f0;
+
+  background: linear-gradient(
+    145deg,
+    #fffefa 0%,
+    #f2f7f3 100%
+  );
+
+  border-color: #dce8df;
 }
 
-/* Pill */
+/* =========================================================
+   CARD TOP / OFFER LABEL
+========================================================= */
+
+.card-top-bar {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
 .offer-pill {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 25px;
+  padding: 5px 10px;
+
+  border-radius: 5px;
+
   color: #ffffff;
-  font-size: 0.68rem;
+
+  font-size: 8px;
   font-weight: 800;
-  padding: 0.3rem 0.75rem;
-  border-radius: 6px;
-  letter-spacing: 0.06em;
-  display: inline-block;
+  letter-spacing: 1px;
+  line-height: 1.2;
 }
 
-/* Content */
+/* =========================================================
+   OFFER CONTENT
+========================================================= */
+
 .card-body {
-  margin-top: 1.2rem;
+  position: relative;
+  z-index: 1;
+
+  margin-top: 22px;
+  margin-bottom: 19px;
 }
 
 .offer-discount {
-  font-size: 1.75rem;
+  margin: 0 0 7px;
+
+  color: #19381f;
+
+  font-family: var(--font-primary, Arial, sans-serif);
+  font-size: clamp(22px, 2vw, 27px);
   font-weight: 800;
-  color: #17321c;
-  margin: 0 0 0.35rem 0;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
 }
 
 .offer-subtitle {
-  font-size: 1.05rem;
+  margin: 0 0 9px;
+
+  color: var(--offer-accent);
+
+  font-size: 13px;
   font-weight: 700;
-  color: #3b503e;
-  margin: 0 0 0.65rem 0;
+  line-height: 1.4;
 }
 
 .offer-desc {
-  font-size: 0.86rem;
-  color: #666666;
-  line-height: 1.5;
-  margin: 0 0 1.5rem 0;
+  max-width: 330px;
+  margin: 0;
+
+  color: #727b70;
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.65;
 }
 
-/* Interactive Coupon Action Box */
+/* =========================================================
+   COUPON ACTION BOX
+========================================================= */
+
 .coupon-action-box {
+  position: relative;
+  z-index: 1;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #ffffff;
-  border: 1.5px dashed #23482a;
-  border-radius: 10px;
-  padding: 0.6rem 0.85rem;
-  margin-bottom: 1.5rem;
+  gap: 10px;
+
+  margin-top: auto;
+  margin-bottom: 13px;
+  padding: 10px 12px;
+
+  border: 1px dashed rgba(49, 91, 53, 0.38);
+  border-radius: 9px;
+
+  background: rgba(255, 255, 255, 0.76);
+
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+
+.exclusive-card:hover .coupon-action-box {
+  border-color: rgba(49, 91, 53, 0.65);
+  background: #ffffff;
 }
 
 .coupon-info {
   display: flex;
   flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 .coupon-label {
-  font-size: 0.62rem;
-  font-weight: 700;
-  color: #888888;
-  letter-spacing: 0.05em;
+  color: #8a9386;
+
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
 }
 
 .coupon-value {
-  font-size: 0.95rem;
-  font-weight: 800;
   color: #23482a;
-  letter-spacing: 0.04em;
+
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
 }
+
+/* =========================================================
+   COPY BUTTON
+========================================================= */
 
 .copy-btn {
-  background-color: #eaf4eb;
-  border: none;
-  color: #23482a;
-  padding: 0.4rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  transition: all 0.2s ease;
-}
-
-.copy-btn:hover {
-  background-color: #23482a;
-  color: #ffffff;
-}
-
-.copy-btn.copied {
-  background-color: #23482a;
-  color: #ffffff;
-}
-
-/* Button link */
-.claim-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  background-color: #23482a;
+
+  flex-shrink: 0;
+
+  min-width: 65px;
+  min-height: 31px;
+  padding: 6px 11px;
+
+  border: 1px solid #dce8d9;
+  border-radius: 6px;
+
+  background: #edf4e9;
+  color: #315b35;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    color 0.22s ease,
+    background 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.22s ease;
+}
+
+.copy-btn:hover {
+  border-color: #315b35;
+  background: #315b35;
   color: #ffffff;
-  font-size: 0.88rem;
-  font-weight: 700;
-  text-decoration: none;
-  padding: 0.75rem 1.4rem;
-  border-radius: 8px;
+
+  transform: translateY(-1px);
+}
+
+.copy-btn.copied {
+  border-color: #315b35;
+  background: #315b35;
+  color: #ffffff;
+}
+
+/* =========================================================
+   CLAIM / SHOP BUTTON
+========================================================= */
+
+.card-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.claim-link {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
   width: 100%;
-  box-sizing: border-box;
-  transition: all 0.2s ease;
+  min-height: 41px;
+  padding: 10px 15px;
+
+  overflow: hidden;
+
+  border: 1px solid #23482a;
+  border-radius: 7px;
+
+  background: #23482a;
+  color: #ffffff;
+
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.15px;
+
+  text-decoration: none;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.claim-link svg {
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
 }
 
 .claim-link:hover {
-  background-color: #16301b;
-  box-shadow: 0 4px 12px rgba(35, 72, 42, 0.2);
+  border-color: #19381f;
+  background: #19381f;
+
+  box-shadow: 0 5px 13px rgba(35, 72, 42, 0.16);
 }
 
-/* Responsive Media Queries */
-@media (max-width: 1024px) {
-  .exclusive-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.claim-link:hover svg {
+  transform: translateX(4px);
 }
 
-@media (max-width: 680px) {
-  .exclusive-grid {
-    grid-template-columns: 1fr;
-  }
+.claim-link:active {
+  transform: scale(0.985);
+}
 
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 950px) {
   .exclusive-section {
-    padding: 3rem 1rem;
+    padding: 40px 22px 45px;
+  }
+
+  .exclusive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .exclusive-card {
+    min-height: 300px;
+    padding: 21px 19px 18px;
+  }
+
+  .offer-discount {
+    font-size: 24px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 640px) {
+  .exclusive-section {
+    padding: 34px 15px 38px;
+  }
+
+  .exclusive-header {
+    margin-bottom: 23px;
+  }
+
+  .exclusive-badge-pill {
+    margin-bottom: 9px;
+    font-size: 8px;
   }
 
   .exclusive-title {
-    font-size: 1.85rem;
+    font-size: 26px;
+    letter-spacing: -0.6px;
+  }
+
+  .exclusive-subtitle {
+    max-width: 390px;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .exclusive-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .exclusive-card {
+    min-height: 0;
+    padding: 20px 18px 17px;
+    border-radius: 12px;
+  }
+
+  .exclusive-card::after {
+    left: 18px;
+  }
+
+  .card-body {
+    margin-top: 17px;
+    margin-bottom: 16px;
+  }
+
+  .offer-discount {
+    font-size: 24px;
+  }
+
+  .offer-subtitle {
+    font-size: 12px;
+  }
+
+  .offer-desc {
+    max-width: 100%;
+    font-size: 11px;
+  }
+
+  .coupon-action-box {
+    margin-bottom: 11px;
+    padding: 9px 11px;
+  }
+
+  .claim-link {
+    min-height: 39px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 360px) {
+  .exclusive-section {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .exclusive-card {
+    padding: 17px 14px 15px;
+  }
+
+  .exclusive-title {
+    font-size: 23px;
+  }
+
+  .offer-discount {
+    font-size: 22px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.copy-btn:focus-visible,
+.claim-link:focus-visible {
+  outline: 2px solid #c5a66c;
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .exclusive-card,
+  .copy-btn,
+  .claim-link,
+  .claim-link svg {
+    transition: none !important;
+  }
+
+  .exclusive-card:hover {
+    transform: none;
   }
 }

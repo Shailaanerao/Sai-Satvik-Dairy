@@ -1,0 +1,550 @@
+
+/* =========================================================
+   SAI SATVIK DAIRY
+   PREMIUM BOTANICAL BRAND IDENTITY
+   Animated Compact Navbar Edition
+========================================================= */
+
+.navbar-brand {
+  --brand-forest: #23482a;
+  --brand-deep: #19381f;
+  --brand-gold: #ad9258;
+  --brand-gold-light: #d3bd8b;
+  --brand-sage: #71866a;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  width: fit-content;
+  min-width: 0;
+  height: 51px;
+  max-height: 51px;
+
+  color: var(--brand-forest);
+  text-decoration: none;
+
+  isolation: isolate;
+  transition: transform 0.35s ease;
+}
+
+/* =========================================================
+   PREMIUM LOGO EMBLEM
+========================================================= */
+
+.navbar-brand-emblem {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 50px;
+  width: 50px;
+  height: 50px;
+
+  isolation: isolate;
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle at 35% 30%,
+      #ffffff 0%,
+      #f7f5e9 48%,
+      #e9eddf 100%
+    );
+
+  box-shadow:
+    0 2px 7px rgba(35, 72, 42, 0.12),
+    inset 0 0 0 1px rgba(173, 146, 88, 0.28);
+
+  transition:
+    transform 0.45s ease,
+    box-shadow 0.45s ease;
+}
+
+/* OUTER ROTATING GOLD RING */
+
+.navbar-brand-orbit {
+  position: absolute;
+  inset: -2px;
+
+  border: 1px solid transparent;
+  border-top-color: var(--brand-gold);
+  border-right-color: rgba(173, 146, 88, 0.25);
+  border-bottom-color: var(--brand-gold-light);
+  border-radius: 50%;
+
+  animation: brandOrbit 12s linear infinite;
+
+  pointer-events: none;
+}
+
+/* INNER DECORATIVE RING */
+
+.navbar-brand-inner-ring {
+  position: absolute;
+  inset: 3px;
+
+  border: 1px solid rgba(113, 134, 106, 0.55);
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+/* SMALL GOLD DECORATIVE SPARK */
+
+.navbar-brand-spark {
+  position: absolute;
+
+  top: 3px;
+  right: 5px;
+
+  z-index: 3;
+
+  width: 6px;
+  height: 6px;
+
+  background: var(--brand-gold-light);
+  border: 1px solid #fffaf0;
+  border-radius: 50%;
+
+  box-shadow: 0 0 7px rgba(173, 146, 88, 0.5);
+
+  animation: brandSpark 3s ease-in-out infinite;
+}
+
+/* ACTUAL LOGO IMAGE */
+
+.navbar-brand-logo {
+  position: relative;
+  z-index: 2;
+
+  display: block;
+
+  width: 43px;
+  height: 43px;
+
+  max-width: 100%;
+
+  padding: 1px;
+
+  object-fit: contain;
+  object-position: center;
+
+  border: none;
+  border-radius: 50%;
+
+  background: transparent;
+
+  filter:
+    drop-shadow(0 1px 2px rgba(25, 56, 31, 0.15));
+
+  transition:
+    transform 0.45s cubic-bezier(.2, .8, .2, 1),
+    filter 0.45s ease;
+}
+
+/* =========================================================
+   BRAND CONTENT
+========================================================= */
+
+.navbar-brand-content {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  height: 49px;
+  gap: 2px;
+}
+
+/* =========================================================
+   CENTRAL WORDMARK
+========================================================= */
+
+.navbar-brand-heading {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 2px;
+}
+
+.navbar-brand-name {
+  position: relative;
+  display: block;
+
+  margin: 0;
+  padding: 0;
+
+  color: var(--brand-deep);
+
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 0.88;
+
+  letter-spacing: 1.7px;
+  white-space: nowrap;
+
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+
+  transition:
+    color 0.35s ease,
+    letter-spacing 0.35s ease,
+    transform 0.35s ease;
+}
+
+/* =========================================================
+   GOLD BOTANICAL DIVIDER
+========================================================= */
+
+.navbar-brand-ornament {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 105px;
+  height: 6px;
+  gap: 5px;
+
+  margin: 0;
+}
+
+.navbar-brand-ornament-line {
+  display: block;
+
+  flex: 1;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--brand-gold)
+  );
+
+  transition:
+    transform 0.4s ease,
+    opacity 0.4s ease;
+}
+
+.navbar-brand-ornament-line:last-child {
+  background: linear-gradient(
+    90deg,
+    var(--brand-gold),
+    transparent
+  );
+}
+
+.navbar-brand-leaf {
+  position: relative;
+  display: block;
+
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+
+  background: var(--brand-gold);
+  border-radius: 100% 0 100% 0;
+
+  transform: rotate(-45deg);
+
+  transition:
+    transform 0.4s ease,
+    background 0.4s ease;
+}
+
+.navbar-brand-leaf::after {
+  content: "";
+
+  position: absolute;
+  top: 1px;
+  left: 3px;
+
+  width: 1px;
+  height: 5px;
+
+  background: #fffaf0;
+  transform: rotate(25deg);
+}
+
+/* =========================================================
+   DAIRY PRODUCTS
+========================================================= */
+
+.navbar-brand-second {
+  display: block;
+
+  width: 100%;
+  margin: 0;
+  padding: 0;
+
+  color: var(--brand-sage);
+
+  font-family: var(--font-primary, "Inter"), Arial, sans-serif;
+  font-size: 8px;
+  font-weight: 750;
+  line-height: 1.1;
+
+  letter-spacing: 3.4px;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  transition:
+    color 0.35s ease,
+    letter-spacing 0.35s ease;
+}
+
+.navbar-brand-tagline {
+  display: none !important;
+}
+
+/* =========================================================
+   HOVER INTERACTIONS
+========================================================= */
+
+.navbar-brand:hover {
+  transform: translateY(-1px);
+}
+
+.navbar-brand:hover .navbar-brand-emblem {
+  transform: translateY(-1px) scale(1.035);
+
+  box-shadow:
+    0 4px 12px rgba(35, 72, 42, 0.18),
+    inset 0 0 0 1px rgba(173, 146, 88, 0.5);
+}
+
+.navbar-brand:hover .navbar-brand-logo {
+  transform: scale(1.075);
+
+  filter:
+    drop-shadow(0 2px 4px rgba(25, 56, 31, 0.25));
+}
+
+.navbar-brand:hover .navbar-brand-name {
+  color: #8d7545;
+  letter-spacing: 2px;
+}
+
+.navbar-brand:hover .navbar-brand-second {
+  color: var(--brand-forest);
+  letter-spacing: 3.7px;
+}
+
+.navbar-brand:hover .navbar-brand-ornament-line {
+  transform: scaleX(1.12);
+}
+
+.navbar-brand:hover .navbar-brand-leaf {
+  background: #c2a66c;
+  transform: rotate(-45deg) scale(1.2);
+}
+
+/* =========================================================
+   ANIMATIONS
+========================================================= */
+
+@keyframes brandOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brandSpark {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.8);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes brandReveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.navbar-brand-emblem {
+  animation:
+    brandReveal 0.65s ease both;
+}
+
+.navbar-brand-content {
+  animation:
+    brandReveal 0.7s ease 0.08s both;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1200px) {
+  .navbar-brand {
+    gap: 8px;
+  }
+
+  .navbar-brand-emblem {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .navbar-brand-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .navbar-brand-name {
+    font-size: 26px;
+  }
+
+  .navbar-brand-ornament {
+    width: 94px;
+  }
+
+  .navbar-brand-second {
+    font-size: 7px;
+    letter-spacing: 3px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 680px) {
+  .navbar-brand {
+    gap: 7px;
+    height: 46px;
+    max-height: 46px;
+  }
+
+  .navbar-brand-emblem {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .navbar-brand-logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .navbar-brand-content {
+    height: 44px;
+    gap: 2px;
+  }
+
+  .navbar-brand-name {
+    font-size: 23px;
+    letter-spacing: 1.2px;
+  }
+
+  .navbar-brand-ornament {
+    width: 79px;
+    height: 5px;
+  }
+
+  .navbar-brand-second {
+    font-size: 6px;
+    letter-spacing: 2.4px;
+  }
+
+  .navbar-brand:hover .navbar-brand-name {
+    letter-spacing: 1.4px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 400px) {
+  .navbar-brand {
+    gap: 6px;
+    height: 41px;
+    max-height: 41px;
+  }
+
+  .navbar-brand-emblem {
+    flex-basis: 37px;
+    width: 37px;
+    height: 37px;
+  }
+
+  .navbar-brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .navbar-brand-content {
+    height: 40px;
+  }
+
+  .navbar-brand-name {
+    font-size: 20px;
+    letter-spacing: 0.9px;
+  }
+
+  .navbar-brand-ornament {
+    width: 69px;
+  }
+
+  .navbar-brand-second {
+    font-size: 5.5px;
+    letter-spacing: 2px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.navbar-brand:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-brand,
+  .navbar-brand-emblem,
+  .navbar-brand-logo,
+  .navbar-brand-content,
+  .navbar-brand-name,
+  .navbar-brand-second,
+  .navbar-brand-leaf,
+  .navbar-brand-ornament-line,
+  .navbar-brand-orbit,
+  .navbar-brand-spark {
+    animation: none !important;
+    transition: none !important;
+  }
+}
