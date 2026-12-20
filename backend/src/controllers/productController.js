@@ -1003,11 +1003,13 @@ const PRODUCT_FIELDS = `
   is_best_seller,
   rating,
   review_count,
+  product_details,
   created_at,
   updated_at
 `;
 
 // GET ALL ACTIVE PRODUCTS
+
 async function getProducts(req, res) {
   try {
     const { category, featured, search } = req.query;
@@ -1016,13 +1018,32 @@ async function getProducts(req, res) {
       .from("products")
       .select(`
         ${PRODUCT_FIELDS},
+
         categories!inner (
           id,
           name,
           slug
+        ),
+
+        product_variants (
+          id,
+          product_id,
+          label,
+          sku,
+          price,
+          old_price,
+          stock_quantity,
+          is_active,
+          sort_order,
+          created_at,
+          updated_at
         )
       `)
       .eq("is_active", true)
+      .order("sort_order", {
+        referencedTable: "product_variants",
+        ascending: true,
+      })
       .order("created_at", { ascending: false });
 
     if (category) {
@@ -1050,9 +1071,16 @@ async function getProducts(req, res) {
       });
     }
 
+    const products = (data || []).map((product) => ({
+      ...product,
+      product_variants: (product.product_variants || []).filter(
+        (variant) => variant.is_active !== false
+      ),
+    }));
+
     return res.json({
       success: true,
-      products: data || [],
+      products,
     });
   } catch (error) {
     console.error("Get products error:", error);
@@ -1063,6 +1091,7 @@ async function getProducts(req, res) {
     });
   }
 }
+
 
 // GET PRODUCT BY PRODUCT CODE OR LEGACY SLUG
 async function getProductBySlug(req, res) {

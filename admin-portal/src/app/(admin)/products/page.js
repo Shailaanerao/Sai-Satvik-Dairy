@@ -2022,6 +2022,24 @@ const emptyForm = {
     isBestSeller: false,
 };
 
+const emptyProductDetails = {
+    nutrition: {
+        energy: "",
+        protein: "",
+        fat: "",
+        carbohydrates: "",
+        calcium: "",
+    },
+    ingredients: "",
+    allergens: "",
+    shelfLife: "",
+    storageInstructions: "",
+    origin: "",
+    dietaryInfo: "",
+    manufacturingDetails: "",
+    netQuantity: "",
+};
+
 const emptyVariant = {
     id: null,
     label: "",
@@ -2071,6 +2089,7 @@ export default function ProductsPage() {
     const [editingProduct, setEditingProduct] = useState(null);
 
     const [form, setForm] = useState(emptyForm);
+    const [productDetails, setProductDetails] = useState(emptyProductDetails);
     const [variants, setVariants] = useState([]);
 
     const [galleryItems, setGalleryItems] = useState([]);
@@ -2255,6 +2274,7 @@ export default function ProductsPage() {
     function openAddModal() {
         setEditingProduct(null);
         setForm(emptyForm);
+        setProductDetails(emptyProductDetails);
         setVariants([]);
         setGalleryItems([]);
         setError("");
@@ -2264,6 +2284,23 @@ export default function ProductsPage() {
 
     function openEditModal(product) {
         setEditingProduct(product);
+
+        const savedDetails = product.product_details || {};
+
+        setProductDetails({
+            ...emptyProductDetails,
+            ...savedDetails,
+            nutrition: {
+                ...emptyProductDetails.nutrition,
+                ...(savedDetails.nutrition || {}),
+            },
+            ingredients: Array.isArray(savedDetails.ingredients)
+                ? savedDetails.ingredients.join(", ")
+                : "",
+            allergens: Array.isArray(savedDetails.allergens)
+                ? savedDetails.allergens.join(", ")
+                : "",
+        });
 
         setVariants(
             (product.product_variants || []).map((variant, index) =>
@@ -2654,6 +2691,23 @@ export default function ProductsPage() {
         try {
             const uploadedImages = await uploadGalleryImages();
             const imageUrl = uploadedImages[0] || null;
+            const cleanProductDetails = {
+                nutrition: Object.fromEntries(
+                    Object.entries(productDetails.nutrition)
+                        .map(([key, value]) => [key, String(value || "").trim()])
+                        .filter(([, value]) => value)
+                ),
+                ingredients: productDetails.ingredients
+                    .split(",").map((value) => value.trim()).filter(Boolean),
+                allergens: productDetails.allergens
+                    .split(",").map((value) => value.trim()).filter(Boolean),
+                shelfLife: productDetails.shelfLife.trim(),
+                storageInstructions: productDetails.storageInstructions.trim(),
+                origin: productDetails.origin.trim(),
+                dietaryInfo: productDetails.dietaryInfo.trim(),
+                manufacturingDetails: productDetails.manufacturingDetails.trim(),
+                netQuantity: productDetails.netQuantity.trim(),
+            };
             const payload = {
                 categoryId: form.categoryId || null,
                 name: form.name.trim(),
@@ -2670,6 +2724,7 @@ export default function ProductsPage() {
                 featured: Boolean(form.featured),
                 isNewArrival: Boolean(form.isNewArrival),
                 isBestSeller: Boolean(form.isBestSeller),
+                productDetails: cleanProductDetails,
             };
 
             let savedProductId = editingProduct?.id ?? null;
@@ -3510,6 +3565,132 @@ setGalleryItems([]);
                                 </div>
                             </div>
 
+                            {/* PRODUCT DETAILS */}
+                            <div className="products-form-section">
+                                <div className="products-form-section-title">
+                                    <h3>Product details</h3>
+                                    <span>Optional information displayed on the product page</span>
+                                </div>
+
+                                <div className="products-form-grid">
+                                    <label className="products-field">
+                                        <span>Energy</span>
+                                        <input value={productDetails.nutrition.energy}
+                                            placeholder="e.g. 265 kcal"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, nutrition: { ...p.nutrition, energy: e.target.value }
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field">
+                                        <span>Protein</span>
+                                        <input value={productDetails.nutrition.protein}
+                                            placeholder="e.g. 18 g"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, nutrition: { ...p.nutrition, protein: e.target.value }
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field">
+                                        <span>Fat</span>
+                                        <input value={productDetails.nutrition.fat}
+                                            placeholder="e.g. 20 g"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, nutrition: { ...p.nutrition, fat: e.target.value }
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field">
+                                        <span>Carbohydrates</span>
+                                        <input value={productDetails.nutrition.carbohydrates}
+                                            placeholder="e.g. 3 g"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, nutrition: { ...p.nutrition, carbohydrates: e.target.value }
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field">
+                                        <span>Calcium</span>
+                                        <input value={productDetails.nutrition.calcium}
+                                            placeholder="e.g. 450 mg"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, nutrition: { ...p.nutrition, calcium: e.target.value }
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field">
+                                        <span>Net quantity</span>
+                                        <input value={productDetails.netQuantity}
+                                            placeholder="e.g. 250 g"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, netQuantity: e.target.value
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field full">
+                                        <span>Ingredients (comma separated)</span>
+                                        <textarea rows={2} value={productDetails.ingredients}
+                                            placeholder="Enter ingredients separated by commas"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, ingredients: e.target.value
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field full">
+                                        <span>Allergens (comma separated)</span>
+                                        <input value={productDetails.allergens}
+                                            placeholder="Enter allergens separated by commas"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, allergens: e.target.value
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field">
+                                        <span>Shelf life</span>
+                                        <input value={productDetails.shelfLife}
+                                            placeholder="e.g. 5 days"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, shelfLife: e.target.value
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field">
+                                        <span>Dietary information</span>
+                                        <input value={productDetails.dietaryInfo}
+                                            placeholder="Enter dietary information"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, dietaryInfo: e.target.value
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field">
+                                        <span>Origin</span>
+                                        <input value={productDetails.origin}
+                                            placeholder="Enter product origin"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, origin: e.target.value
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field full">
+                                        <span>Storage instructions</span>
+                                        <textarea rows={2} value={productDetails.storageInstructions}
+                                            placeholder="Enter storage instructions"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, storageInstructions: e.target.value
+                                            }))} />
+                                    </label>
+
+                                    <label className="products-field full">
+                                        <span>Manufacturing details</span>
+                                        <textarea rows={3} value={productDetails.manufacturingDetails}
+                                            placeholder="Enter manufacturing and packing details"
+                                            onChange={(e) => setProductDetails((p) => ({
+                                                ...p, manufacturingDetails: e.target.value
+                                            }))} />
+                                    </label>
+                                </div>
+                            </div>
                             {/* PRODUCT VARIANTS */}
 
                             <div className="products-form-section products-variants-section">

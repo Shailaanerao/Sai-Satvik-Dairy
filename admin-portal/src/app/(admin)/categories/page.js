@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -42,7 +43,12 @@ export default function CategoriesPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
+
   const [form, setForm] = useState(EMPTY_FORM);
+
+  // Category image upload state
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [changingStatus, setChangingStatus] = useState(null);
@@ -52,6 +58,7 @@ export default function CategoriesPage() {
   const [notice, setNotice] = useState("");
   const [formError, setFormError] = useState("");
 
+  // Load categories
   const loadCategories = useCallback(async (refresh = false) => {
     if (refresh) {
       setRefreshing(true);
@@ -63,6 +70,13 @@ export default function CategoriesPage() {
 
     try {
       const response = await adminFetch("/admin/categories");
+
+      if (response?.success === false) {
+        throw new Error(
+          response.message || "Unable to load categories."
+        );
+      }
+
       setCategories(response.categories || []);
     } catch (err) {
       setError(err.message || "Unable to load categories.");
@@ -76,8 +90,27 @@ export default function CategoriesPage() {
     loadCategories();
   }, [loadCategories]);
 
+  // Generate and clean up local image preview URL
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview("");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+
+    setImagePreview(previewUrl);
+
+    return () => {
+      URL.revokeObjectURL(previewUrl);
+    };
+  }, [imageFile]);
+
+  // Dashboard statistics
   const stats = useMemo(() => {
-    const active = categories.filter((item) => item.is_active).length;
+    const active = categories.filter(
+      (item) => item.is_active
+    ).length;
 
     return {
       total: categories.length,
@@ -86,6 +119,7 @@ export default function CategoriesPage() {
     };
   }, [categories]);
 
+  // Search and status filtering
   const filteredCategories = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -105,13 +139,16 @@ export default function CategoriesPage() {
     });
   }, [categories, search, statusFilter]);
 
+  // Open create modal
   function openCreateModal() {
     setEditingCategory(null);
     setForm(EMPTY_FORM);
+    setImageFile(null);
     setFormError("");
     setModalOpen(true);
   }
 
+  // Open edit modal
   function openEditModal(category) {
     setEditingCategory(category);
 
@@ -122,27 +159,34 @@ export default function CategoriesPage() {
       imageUrl: category.image_url || "",
     });
 
+    setImageFile(null);
     setFormError("");
     setModalOpen(true);
   }
 
+  // Close modal
   function closeModal() {
     if (saving) return;
 
     setModalOpen(false);
     setEditingCategory(null);
     setForm(EMPTY_FORM);
+    setImageFile(null);
     setFormError("");
   }
 
+  // Update category name and automatically generate slug
   function updateName(value) {
     setForm((current) => ({
       ...current,
       name: value,
-      slug: editingCategory ? current.slug : slugify(value),
+      slug: editingCategory
+        ? current.slug
+        : slugify(value),
     }));
   }
 
+  // Update individual form fields
   function updateField(field, value) {
     setForm((current) => ({
       ...current,
@@ -150,8 +194,46 @@ export default function CategoriesPage() {
     }));
   }
 
+  // Select and validate category image
+  function handleCategoryImageChange(event) {
+    const file = event.target.files?.[0] || null;
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setFormError(
+        "Please select a transparent PNG or WebP image."
+      );
+
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setFormError(
+        "Category image size must not exceed 5 MB."
+      );
+
+      event.target.value = "";
+      return;
+    }
+
+    setFormError("");
+    setImageFile(file);
+
+    // Allow selecting the same file again later.
+    event.target.value = "";
+  }
+
+  // Save category and upload image if selected
   async function handleSubmit(event) {
     event.preventDefault();
+
     setFormError("");
     setNotice("");
 
@@ -168,28 +250,77 @@ export default function CategoriesPage() {
       return;
     }
 
-    const payload = {
-      name,
-      slug: slugify(slug),
-      description: form.description.trim(),
-      imageUrl: form.imageUrl.trim(),
-    };
-
     setSaving(true);
 
     try {
+      let imageUrl = form.imageUrl.trim();
+
+      // Upload selected image before saving category
+      if (imageFile) {
+        const imageFormData = new FormData();
+
+        imageFormData.append("image", imageFile);
+
+        const uploadResult = await adminFetch(
+          "/admin/categories/upload-image",
+          {
+            method: "POST",
+            body: imageFormData,
+          }
+        );
+
+        if (
+          !uploadResult?.success ||
+          !uploadResult?.imageUrl
+        ) {
+          throw new Error(
+            uploadResult?.message ||
+              "Category image upload failed."
+          );
+        }
+
+        imageUrl = uploadResult.imageUrl;
+      }
+
+      const payload = {
+        name,
+        slug: slugify(slug),
+        description: form.description.trim(),
+        imageUrl,
+      };
+
+      // Update existing category
       if (editingCategory) {
-        await adminFetch(`/admin/categories/${editingCategory.id}`, {
-          method: "PUT",
-          body: JSON.stringify(payload),
-        });
+        const response = await adminFetch(
+          `/admin/categories/${editingCategory.id}`,
+          {
+            method: "PUT",
+            body: JSON.stringify(payload),
+          }
+        );
+
+        if (response?.success === false) {
+          throw new Error(
+            response.message || "Unable to update category."
+          );
+        }
 
         setNotice("Category updated successfully.");
       } else {
-        await adminFetch("/admin/categories", {
-          method: "POST",
-          body: JSON.stringify(payload),
-        });
+        // Create new category
+        const response = await adminFetch(
+          "/admin/categories",
+          {
+            method: "POST",
+            body: JSON.stringify(payload),
+          }
+        );
+
+        if (response?.success === false) {
+          throw new Error(
+            response.message || "Unable to create category."
+          );
+        }
 
         setNotice("Category created successfully.");
       }
@@ -197,15 +328,19 @@ export default function CategoriesPage() {
       setModalOpen(false);
       setEditingCategory(null);
       setForm(EMPTY_FORM);
+      setImageFile(null);
 
       await loadCategories(true);
     } catch (err) {
-      setFormError(err.message || "Unable to save category.");
+      setFormError(
+        err.message || "Unable to save category."
+      );
     } finally {
       setSaving(false);
     }
   }
 
+  // Activate or deactivate category
   async function toggleStatus(category) {
     const nextStatus = !category.is_active;
 
@@ -214,12 +349,21 @@ export default function CategoriesPage() {
     setNotice("");
 
     try {
-      await adminFetch(`/admin/categories/${category.id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          isActive: nextStatus,
-        }),
-      });
+      const response = await adminFetch(
+        `/admin/categories/${category.id}/status`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            isActive: nextStatus,
+          }),
+        }
+      );
+
+      if (response?.success === false) {
+        throw new Error(
+          response.message || "Unable to update category status."
+        );
+      }
 
       setCategories((current) =>
         current.map((item) =>
@@ -235,12 +379,15 @@ export default function CategoriesPage() {
           : "Category deactivated successfully."
       );
     } catch (err) {
-      setError(err.message || "Unable to update category status.");
+      setError(
+        err.message || "Unable to update category status."
+      );
     } finally {
       setChangingStatus(null);
     }
   }
 
+  // Delete category
   async function deleteCategory(category) {
     const confirmed = window.confirm(
       `Delete "${category.name}"? This action cannot be undone.`
@@ -253,17 +400,30 @@ export default function CategoriesPage() {
     setNotice("");
 
     try {
-      await adminFetch(`/admin/categories/${category.id}`, {
-        method: "DELETE",
-      });
+      const response = await adminFetch(
+        `/admin/categories/${category.id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (response?.success === false) {
+        throw new Error(
+          response.message || "Unable to delete category."
+        );
+      }
 
       setCategories((current) =>
-        current.filter((item) => item.id !== category.id)
+        current.filter(
+          (item) => item.id !== category.id
+        )
       );
 
       setNotice("Category deleted successfully.");
     } catch (err) {
-      setError(err.message || "Unable to delete category.");
+      setError(
+        err.message || "Unable to delete category."
+      );
     } finally {
       setDeleting(null);
     }
@@ -274,7 +434,9 @@ export default function CategoriesPage() {
       <div className="page-heading">
         <div>
           <span className="eyebrow">STORE MANAGEMENT</span>
+
           <h1>Categories</h1>
+
           <p>
             Organise your dairy products into clear, easy-to-browse categories.
           </p>
@@ -293,7 +455,10 @@ export default function CategoriesPage() {
             Refresh
           </button>
 
-          <button className="category-add-button" onClick={openCreateModal}>
+          <button
+            className="category-add-button"
+            onClick={openCreateModal}
+          >
             <Plus size={16} />
             Add category
           </button>
@@ -303,8 +468,13 @@ export default function CategoriesPage() {
       {notice && (
         <div className="category-alert category-alert-success">
           <CheckCircle2 size={16} />
+
           <span>{notice}</span>
-          <button onClick={() => setNotice("")} aria-label="Dismiss">
+
+          <button
+            onClick={() => setNotice("")}
+            aria-label="Dismiss"
+          >
             <X size={15} />
           </button>
         </div>
@@ -313,8 +483,13 @@ export default function CategoriesPage() {
       {error && (
         <div className="category-alert category-alert-error">
           <AlertCircle size={16} />
+
           <span>{error}</span>
-          <button onClick={() => setError("")} aria-label="Dismiss">
+
+          <button
+            onClick={() => setError("")}
+            aria-label="Dismiss"
+          >
             <X size={15} />
           </button>
         </div>
@@ -325,6 +500,7 @@ export default function CategoriesPage() {
           <span className="category-stat-icon green">
             <Tags size={18} />
           </span>
+
           <div>
             <span>Total categories</span>
             <strong>{stats.total}</strong>
@@ -336,6 +512,7 @@ export default function CategoriesPage() {
           <span className="category-stat-icon sage">
             <CheckCircle2 size={18} />
           </span>
+
           <div>
             <span>Active categories</span>
             <strong>{stats.active}</strong>
@@ -347,6 +524,7 @@ export default function CategoriesPage() {
           <span className="category-stat-icon gold">
             <CircleOff size={18} />
           </span>
+
           <div>
             <span>Inactive categories</span>
             <strong>{stats.inactive}</strong>
@@ -364,19 +542,25 @@ export default function CategoriesPage() {
 
           <span className="category-count">
             {filteredCategories.length}{" "}
-            {filteredCategories.length === 1 ? "category" : "categories"}
+            {filteredCategories.length === 1
+              ? "category"
+              : "categories"}
           </span>
         </div>
 
         <div className="category-filters">
           <div className="category-search">
             <Search size={16} />
+
             <input
               type="search"
               placeholder="Search categories..."
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
             />
+
             {search && (
               <button
                 type="button"
@@ -390,7 +574,9 @@ export default function CategoriesPage() {
 
           <select
             value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
+            onChange={(event) =>
+              setStatusFilter(event.target.value)
+            }
             aria-label="Filter categories by status"
           >
             <option value="all">All statuses</option>
@@ -442,7 +628,9 @@ export default function CategoriesPage() {
                   <th>DESCRIPTION</th>
                   <th>STATUS</th>
                   <th>CREATED</th>
-                  <th className="category-actions-heading">ACTIONS</th>
+                  <th className="category-actions-heading">
+                    ACTIONS
+                  </th>
                 </tr>
               </thead>
 
@@ -465,7 +653,9 @@ export default function CategoriesPage() {
 
                         <div>
                           <strong>{category.name}</strong>
-                          <small>Category #{category.id}</small>
+                          <small>
+                            Category #{category.id}
+                          </small>
                         </div>
                       </div>
                     </td>
@@ -485,25 +675,28 @@ export default function CategoriesPage() {
                     <td>
                       <span
                         className={`category-status ${
-                          category.is_active ? "active" : "inactive"
+                          category.is_active
+                            ? "active"
+                            : "inactive"
                         }`}
                       >
                         <i />
-                        {category.is_active ? "Active" : "Inactive"}
+                        {category.is_active
+                          ? "Active"
+                          : "Inactive"}
                       </span>
                     </td>
 
                     <td>
                       <span className="category-date">
                         {category.created_at
-                          ? new Date(category.created_at).toLocaleDateString(
-                              "en-IN",
-                              {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              }
-                            )
+                          ? new Date(
+                              category.created_at
+                            ).toLocaleDateString("en-IN", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })
                           : "—"}
                       </span>
                     </td>
@@ -515,7 +708,9 @@ export default function CategoriesPage() {
                           className="category-icon-button"
                           title="Edit category"
                           aria-label={`Edit ${category.name}`}
-                          onClick={() => openEditModal(category)}
+                          onClick={() =>
+                            openEditModal(category)
+                          }
                         >
                           <Edit3 size={15} />
                         </button>
@@ -523,7 +718,9 @@ export default function CategoriesPage() {
                         <button
                           type="button"
                           className={`category-icon-button ${
-                            category.is_active ? "deactivate" : "activate"
+                            category.is_active
+                              ? "deactivate"
+                              : "activate"
                           }`}
                           title={
                             category.is_active
@@ -535,8 +732,12 @@ export default function CategoriesPage() {
                               ? `Deactivate ${category.name}`
                               : `Activate ${category.name}`
                           }
-                          disabled={changingStatus === category.id}
-                          onClick={() => toggleStatus(category)}
+                          disabled={
+                            changingStatus === category.id
+                          }
+                          onClick={() =>
+                            toggleStatus(category)
+                          }
                         >
                           {category.is_active ? (
                             <CircleOff size={15} />
@@ -551,10 +752,15 @@ export default function CategoriesPage() {
                           title="Delete category"
                           aria-label={`Delete ${category.name}`}
                           disabled={deleting === category.id}
-                          onClick={() => deleteCategory(category)}
+                          onClick={() =>
+                            deleteCategory(category)
+                          }
                         >
                           {deleting === category.id ? (
-                            <RefreshCw size={15} className="spin" />
+                            <RefreshCw
+                              size={15}
+                              className="spin"
+                            />
                           ) : (
                             <Trash2 size={15} />
                           )}
@@ -570,22 +776,31 @@ export default function CategoriesPage() {
       </section>
 
       {modalOpen && (
-        <div className="category-modal-backdrop" onMouseDown={closeModal}>
+        <div
+          className="category-modal-backdrop"
+          onMouseDown={closeModal}
+        >
           <section
             className="category-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="category-modal-title"
-            onMouseDown={(event) => event.stopPropagation()}
+            onMouseDown={(event) =>
+              event.stopPropagation()
+            }
           >
             <div className="category-modal-header">
               <div>
                 <span className="eyebrow">
-                  {editingCategory ? "UPDATE CATEGORY" : "NEW CATEGORY"}
+                  {editingCategory
+                    ? "UPDATE CATEGORY"
+                    : "NEW CATEGORY"}
                 </span>
 
                 <h2 id="category-modal-title">
-                  {editingCategory ? "Edit category" : "Add category"}
+                  {editingCategory
+                    ? "Edit category"
+                    : "Add category"}
                 </h2>
 
                 <p>
@@ -608,19 +823,27 @@ export default function CategoriesPage() {
             <form onSubmit={handleSubmit}>
               <div className="category-form-body">
                 <label className="category-field">
-                  <span>Category name <b>*</b></span>
+                  <span>
+                    Category name <b>*</b>
+                  </span>
+
                   <input
                     type="text"
                     placeholder="e.g. Fresh Milk"
                     value={form.name}
-                    onChange={(event) => updateName(event.target.value)}
+                    onChange={(event) =>
+                      updateName(event.target.value)
+                    }
                     maxLength={80}
                     required
                   />
                 </label>
 
                 <label className="category-field">
-                  <span>URL slug <b>*</b></span>
+                  <span>
+                    URL slug <b>*</b>
+                  </span>
+
                   <input
                     type="text"
                     placeholder="fresh-milk"
@@ -630,6 +853,7 @@ export default function CategoriesPage() {
                     }
                     required
                   />
+
                   <small>
                     Used in category URLs. Use lowercase letters and hyphens.
                   </small>
@@ -637,31 +861,144 @@ export default function CategoriesPage() {
 
                 <label className="category-field">
                   <span>Description</span>
+
                   <textarea
                     placeholder="Write a short description for this category..."
                     value={form.description}
                     onChange={(event) =>
-                      updateField("description", event.target.value)
+                      updateField(
+                        "description",
+                        event.target.value
+                      )
                     }
                     rows={3}
                     maxLength={300}
                   />
                 </label>
 
-                <label className="category-field">
-                  <span>Image URL</span>
+                {/* CATEGORY IMAGE UPLOAD */}
+
+                <div className="category-field">
+                  <span>Category image</span>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "16px",
+                      flexWrap: "wrap",
+                      marginTop: "8px",
+                    }}
+                  >
+                    {(imagePreview || form.imageUrl) && (
+                      <div
+                        style={{
+                          width: "104px",
+                          height: "116px",
+                          borderRadius: "12px",
+                          overflow: "hidden",
+                          background: "#f3f5ee",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          border: "1px solid #e2e7dc",
+                        }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={
+                            imagePreview || form.imageUrl
+                          }
+                          alt="Category preview"
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "contain",
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    <div
+                      style={{
+                        flex: "1",
+                        minWidth: "180px",
+                      }}
+                    >
+                      <label
+                        htmlFor="category-image-upload"
+                        className="category-cancel-button"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <FolderOpen size={16} />
+                        Choose image
+                      </label>
+
+                      <input
+                        id="category-image-upload"
+                        type="file"
+                        accept="image/png,image/webp"
+                        onChange={handleCategoryImageChange}
+                        style={{ display: "none" }}
+                      />
+
+                      <small
+                        style={{
+                          display: "block",
+                          marginTop: "9px",
+                        }}
+                      >
+                        Transparent PNG or WebP only. Maximum size 5 MB.
+                      </small>
+
+                      {imageFile && (
+                        <small
+                          style={{
+                            display: "block",
+                            marginTop: "5px",
+                            overflowWrap: "anywhere",
+                          }}
+                        >
+                          Selected: {imageFile.name}
+                        </small>
+                      )}
+                    </div>
+                  </div>
+
+                  <label
+                    htmlFor="category-image-url"
+                    style={{
+                      display: "block",
+                      marginTop: "16px",
+                    }}
+                  >
+                    <span>Or use an existing image URL</span>
+                  </label>
+
                   <input
+                    id="category-image-url"
                     type="url"
-                    placeholder="https://example.com/category-image.jpg"
+                    placeholder="https://example.com/category-image.png"
                     value={form.imageUrl}
-                    onChange={(event) =>
-                      updateField("imageUrl", event.target.value)
-                    }
+                    onChange={(event) => {
+                      updateField(
+                        "imageUrl",
+                        event.target.value
+                      );
+
+                      setImageFile(null);
+                    }}
                   />
+
                   <small>
-                    Optional. You can leave this blank and add an image later.
+                    An uploaded image takes priority over the URL.
                   </small>
-                </label>
+                </div>
 
                 {formError && (
                   <div className="category-form-error">
@@ -688,13 +1025,18 @@ export default function CategoriesPage() {
                 >
                   {saving ? (
                     <>
-                      <RefreshCw size={15} className="spin" />
-                      Saving...
+                      <RefreshCw
+                        size={15}
+                        className="spin"
+                      />
+                      Uploading and saving...
                     </>
                   ) : (
                     <>
                       <CheckCircle2 size={15} />
-                      {editingCategory ? "Save changes" : "Create category"}
+                      {editingCategory
+                        ? "Save changes"
+                        : "Create category"}
                     </>
                   )}
                 </button>

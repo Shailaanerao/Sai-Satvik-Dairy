@@ -1903,3 +1903,22 @@
     font-size: 11px;
   }
 }
+
+/* =========================================================
+   STATIC PRODUCT CARDS — NO MOVEMENT OR HOVER ANIMATION
+   Listing page only. Preserves card layout and dimensions.
+========================================================= */
+
+.products-page .products-grid > .products-card {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+.products-page .products-grid > .products-card:hover,
+.products-page .products-grid > .products-card:focus-within,
+.products-page .products-grid > .products-card:active {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
