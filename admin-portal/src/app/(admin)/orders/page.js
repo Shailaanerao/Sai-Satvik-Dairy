@@ -301,15 +301,89 @@ export default function OrdersPage() {
     }
   }
 
-  async function cancelOrder(order) {
-    const confirmed = window.confirm(
-      `Are you sure you want to cancel order #${order.id}?`
+async function cancelOrder(order) {
+  const message =
+    order.status === "out_for_delivery"
+      ? `Record delivery refusal for order #${order.id}? Stock will NOT be restored until the returned goods are physically received and inspected.`
+      : `Are you sure you want to cancel order #${order.id}?`;
+
+  const confirmed = window.confirm(message);
+
+  if (!confirmed) return;
+
+  await updateOrderStatus(order, "cancelled");
+}
+
+
+async function confirmReturnedGoods(order) {
+  if (!order?.id || !order?.cancellation) return;
+
+  const cancellation = order.cancellation;
+
+  const eligible =
+    order.status === "cancelled" &&
+    cancellation.cancellation_stage === "doorstep" &&
+    cancellation.cancellation_reason === "delivery_refused" &&
+    !cancellation.return_received_at &&
+    !cancellation.stock_restored_at;
+
+  if (!eligible) {
+    setError("This order is not eligible for return confirmation.");
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Confirm that all returned goods for order #${order.id} have been physically received and inspected? This will restore the full order quantity to inventory.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setUpdatingId(order.id);
+    setError("");
+    setSuccess("");
+
+    await adminFetch(
+      `/admin/orders/${order.id}/confirm-return`,
+      {
+        method: "PATCH",
+      }
     );
 
-    if (confirmed) {
-      await updateOrderStatus(order, "cancelled");
-    }
+    const confirmedAt = new Date().toISOString();
+
+    const updatedCancellation = {
+      ...cancellation,
+      return_received_at: confirmedAt,
+      stock_restored_at: confirmedAt,
+    };
+
+    setOrders((previous) =>
+      previous.map((item) =>
+        item.id === order.id
+          ? { ...item, cancellation: updatedCancellation }
+          : item
+      )
+    );
+
+    setSelectedOrder((previous) =>
+      previous?.id === order.id
+        ? { ...previous, cancellation: updatedCancellation }
+        : previous
+    );
+
+    setSuccess(
+      `Returned goods for order #${order.id} confirmed. Stock restored.`
+    );
+  } catch (err) {
+    setError(
+      err.message || "Unable to confirm returned goods."
+    );
+  } finally {
+    setUpdatingId(null);
   }
+}
+
 
   return (
     <section className="orders-page">
@@ -601,6 +675,26 @@ export default function OrdersPage() {
                               Cancel order
                             </button>
                           )}
+
+
+{order.status === "cancelled" &&
+  order.cancellation?.cancellation_stage === "doorstep" &&
+  order.cancellation?.cancellation_reason === "delivery_refused" &&
+  !order.cancellation?.return_received_at &&
+  !order.cancellation?.stock_restored_at && (
+    <button
+      type="button"
+      className="orders-next-button"
+      disabled={isUpdating}
+      onClick={() => confirmReturnedGoods(order)}
+    >
+      {isUpdating
+        ? "Confirming..."
+        : "Confirm Returned Goods"}
+    </button>
+  )}
+
+
                         </div>
                       </td>
 

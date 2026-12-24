@@ -1,15 +1,14 @@
 import express from "express";
-
 import {
   requireAuth,
   requireAdmin,
 } from "../middleware/auth.js";
-
 import {
   getAdminOrders,
   getAdminOrderById,
   updateAdminOrderStatus,
   updateAdminPaymentStatus,
+  confirmAdminOrderReturn,
 } from "../controllers/adminOrderController.js";
 
 const router = express.Router();
@@ -40,6 +39,13 @@ router.patch(
   requireAuth,
   requireAdmin,
   updateAdminPaymentStatus
+);
+
+router.patch(
+  "/:id/confirm-return",
+  requireAuth,
+  requireAdmin,
+  confirmAdminOrderReturn
 );
 
 export default router;

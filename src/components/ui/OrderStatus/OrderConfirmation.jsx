@@ -85,7 +85,7 @@ export default function OrderConfirmation({
         if (mounted) {
           setError(
             requestError?.message ||
-              "Failed to load order details."
+            "Failed to load order details."
           );
         }
       } finally {

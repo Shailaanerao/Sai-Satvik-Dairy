@@ -1,5 +1,6 @@
 import supabase from "../config/supabase.js";
 
+
 export async function getAdminOrders(req, res) {
   try {
     const { data: orders, error } = await supabase
@@ -32,16 +33,62 @@ export async function getAdminOrders(req, res) {
       });
 
     if (error) {
-      console.error(
-        "Get admin orders database error:",
-        error
-      );
+      console.error("Get admin orders database error:", error);
 
       return res.status(500).json({
         success: false,
         message: "Failed to fetch orders.",
       });
     }
+
+    const orderIds = (orders || []).map(
+      (order) => order.id
+    );
+
+    let cancellations = [];
+
+    if (orderIds.length > 0) {
+      const {
+        data,
+        error: cancellationError,
+      } = await supabase
+        .from("order_cancellations")
+        .select(`
+          id,
+          order_id,
+          cancelled_by,
+          cancelled_by_role,
+          cancellation_reason,
+          cancellation_stage,
+          return_received_at,
+          return_received_by,
+          stock_restored_at,
+          created_at,
+          updated_at
+        `)
+        .in("order_id", orderIds);
+
+      if (cancellationError) {
+        console.error(
+          "Get order cancellation records error:",
+          cancellationError
+        );
+
+        return res.status(500).json({
+          success: false,
+          message: "Failed to fetch order return details.",
+        });
+      }
+
+      cancellations = data || [];
+    }
+
+const cancellationMap = new Map(
+  cancellations.map((item) => [
+    String(item.order_id),
+    item,
+  ])
+);
 
     const userIds = [
       ...new Set(
@@ -59,9 +106,7 @@ export async function getAdminOrders(req, res) {
         error: profileError,
       } = await supabase
         .from("profiles")
-        .select(
-          "id, first_name, last_name, mobile"
-        )
+        .select("id, first_name, last_name, mobile")
         .in("id", userIds);
 
       if (profileError) {
@@ -83,21 +128,20 @@ export async function getAdminOrders(req, res) {
 
     const formattedOrders = (orders || []).map(
       (order) => {
-        const profile = profileMap.get(
-          order.user_id
-        );
+        const profile = profileMap.get(order.user_id);
 
         return {
           ...order,
+
           customer: {
             id: order.user_id,
-            firstName:
-              profile?.first_name || "",
-            lastName:
-              profile?.last_name || "",
-            mobile:
-              profile?.mobile || "",
+            firstName: profile?.first_name || "",
+            lastName: profile?.last_name || "",
+            mobile: profile?.mobile || "",
           },
+
+        cancellation:
+  cancellationMap.get(String(order.id)) || null,
         };
       }
     );
@@ -107,10 +151,7 @@ export async function getAdminOrders(req, res) {
       orders: formattedOrders,
     });
   } catch (error) {
-    console.error(
-      "Get admin orders error:",
-      error
-    );
+    console.error("Get admin orders error:", error);
 
     return res.status(500).json({
       success: false,
@@ -118,6 +159,7 @@ export async function getAdminOrders(req, res) {
     });
   }
 }
+
 
 export async function getAdminOrderById(
   req,
@@ -223,13 +265,13 @@ export async function getAdminOrderById(
   }
 }
 
-export async function updateAdminOrderStatus(
-  req,
-  res
-) {
+
+
+export async function updateAdminOrderStatus(req, res) {
   try {
     const { id } = req.params;
     const { status } = req.body;
+    const adminId = req.user?.id;
 
     const allowedStatuses = [
       "pending",
@@ -240,6 +282,20 @@ export async function updateAdminOrderStatus(
       "cancelled",
     ];
 
+    if (!/^\d+$/.test(String(id))) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID.",
+      });
+    }
+
+    if (!adminId) {
+      return res.status(401).json({
+        success: false,
+        message: "Admin authentication required.",
+      });
+    }
+
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
@@ -248,51 +304,153 @@ export async function updateAdminOrderStatus(
     }
 
     const {
-      data: order,
-      error,
+      data: existingOrder,
+      error: fetchError,
     } = await supabase
       .from("orders")
-      .update({
-        status,
-      })
+      .select("id, public_order_code, status")
       .eq("id", id)
-      .select(
-        "id, status, updated_at"
-      )
-      .single();
+      .maybeSingle();
 
-    if (error) {
-      console.error(
-        "Update admin order status error:",
-        error
-      );
-
+    if (fetchError) {
+      console.error("Admin order lookup error:", fetchError);
       return res.status(500).json({
         success: false,
+        message: "Failed to retrieve order.",
+      });
+    }
+
+    if (!existingOrder) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+    }
+
+    if (status === "cancelled") {
+      const currentStatus = existingOrder.status;
+
+      if (
+        currentStatus === "cancelled" ||
+        currentStatus === "delivered"
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            currentStatus === "cancelled"
+              ? "This order is already cancelled."
+              : "Delivered orders cannot be cancelled.",
+        });
+      }
+
+      const allowedCancellationStatuses = [
+        "pending",
+        "confirmed",
+        "processing",
+        "out_for_delivery",
+      ];
+
+      if (!allowedCancellationStatuses.includes(currentStatus)) {
+        return res.status(400).json({
+          success: false,
+          message: "This order cannot be cancelled in its current status.",
+        });
+      }
+
+      const cancellationReason =
+        currentStatus === "out_for_delivery"
+          ? "delivery_refused"
+          : "admin_cancellation";
+
+      const {
+        data: cancellationResult,
+        error: cancellationError,
+      } = await supabase.rpc("cancel_order_secure", {
+        p_public_order_code: existingOrder.public_order_code,
+        p_actor_id: adminId,
+        p_actor_role: "admin",
+        p_cancellation_reason: cancellationReason,
+      });
+
+      if (cancellationError) {
+        console.error("Secure admin cancellation error:", cancellationError);
+        return res.status(400).json({
+          success: false,
+          message: "Order cancellation could not be completed.",
+        });
+      }
+
+      if (cancellationResult?.success === false) {
+        return res.status(400).json({
+          success: false,
+          message:
+            cancellationResult.message ||
+            "Order cancellation was rejected.",
+        });
+      }
+
+      const {
+        data: updatedOrder,
+        error: updateFetchError,
+      } = await supabase
+        .from("orders")
+        .select("id, public_order_code, status, updated_at")
+        .eq("id", id)
+        .single();
+
+      if (updateFetchError) {
+        console.error("Fetch cancelled order error:", updateFetchError);
+        return res.status(500).json({
+          success: false,
+          message: "Cancellation completed, but order details could not be retrieved.",
+        });
+      }
+
+      return res.json({
+        success: true,
         message:
-          "Failed to update order status.",
+          cancellationReason === "delivery_refused"
+            ? "Delivery refusal recorded. Inspect the returned goods before confirming their return."
+            : "Order cancelled and stock restoration processed.",
+        order: updatedOrder,
+        cancellation: cancellationResult,
+      });
+    }
+
+    // Normal status updates; cancellation is handled only by the secure RPC.
+    const {
+      data: updatedOrder,
+      error: updateError,
+    } = await supabase
+      .from("orders")
+      .update({ status })
+      .eq("id", id)
+      .select("id, public_order_code, status, updated_at")
+      .single();
+
+    if (updateError) {
+      console.error("Update admin order status error:", updateError);
+      return res.status(500).json({
+        success: false,
+        message: "Failed to update order status.",
       });
     }
 
     return res.json({
       success: true,
-      message:
-        "Order status updated successfully.",
-      order,
+      message: "Order status updated successfully.",
+      order: updatedOrder,
     });
   } catch (error) {
-    console.error(
-      "Update admin order status error:",
-      error
-    );
-
+    console.error("Update admin order status error:", error);
     return res.status(500).json({
       success: false,
-      message:
-        "Failed to update order status.",
+      message: "Failed to update order status.",
     });
   }
 }
+
+
 
 export async function updateAdminPaymentStatus(
   req,
@@ -364,6 +522,140 @@ export async function updateAdminPaymentStatus(
       success: false,
       message:
         "Failed to update payment status.",
+    });
+  }
+}
+
+export async function confirmAdminOrderReturn(req, res) {
+  try {
+    const { id } = req.params;
+    const adminId = req.user?.id;
+
+    if (!/^\d+$/.test(String(id || "")) || !adminId) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order or admin identity.",
+      });
+    }
+
+    // Find the order using its internal database ID.
+    const {
+      data: order,
+      error: orderError,
+    } = await supabase
+      .from("orders")
+      .select("id, public_order_code, status")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (orderError) {
+      console.error("Find return order error:", orderError);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to verify the order.",
+      });
+    }
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+    }
+
+    if (order.status !== "cancelled") {
+      return res.status(400).json({
+        success: false,
+        message: "Only cancelled orders can have a return confirmed.",
+      });
+    }
+
+    // Verify that this order is awaiting a doorstep return.
+    const {
+      data: cancellation,
+      error: cancellationError,
+    } = await supabase
+      .from("order_cancellations")
+      .select(`
+        id,
+        cancellation_reason,
+        cancellation_stage,
+        return_received_at,
+        stock_restored_at
+      `)
+      .eq("order_id", order.id)
+      .maybeSingle();
+
+    if (cancellationError) {
+      console.error(
+        "Verify order cancellation error:",
+        cancellationError
+      );
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to verify return details.",
+      });
+    }
+
+    if (
+      !cancellation ||
+      cancellation.cancellation_stage !== "doorstep" ||
+      cancellation.cancellation_reason !== "delivery_refused"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "This order is not awaiting a doorstep return.",
+      });
+    }
+
+    if (
+      cancellation.return_received_at ||
+      cancellation.stock_restored_at
+    ) {
+      return res.status(409).json({
+        success: false,
+        message: "This return has already been confirmed.",
+      });
+    }
+
+    // Restore stock through the protected database function.
+    const {
+      data: result,
+      error: rpcError,
+    } = await supabase.rpc("confirm_order_return_secure", {
+      p_public_order_code: order.public_order_code,
+      p_admin_id: adminId,
+    });
+
+    if (rpcError) {
+      console.error("Confirm order return RPC error:", rpcError);
+
+      return res.status(400).json({
+        success: false,
+        message: rpcError.message || "Unable to confirm returned goods.",
+      });
+    }
+
+    if (!result?.success || !result?.stockRestored) {
+      return res.status(400).json({
+        success: false,
+        message: "Return confirmation was not completed.",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Returned goods received and stock restored successfully.",
+      result,
+    });
+  } catch (error) {
+    console.error("Confirm admin order return error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to confirm returned goods.",
     });
   }
 }
